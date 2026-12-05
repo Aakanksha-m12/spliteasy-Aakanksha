@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#EEF1E6" id="theme-color" />
+    <meta
+      name="description"
+      content="SplitEasy — add shared expenses, see the total, and know exactly who owes what. Built with React."
+    />
+    <title>SplitEasy — split expenses without the maths</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231F2419'/%3E%3Cpath d='M8 12h13l-3.2-3.2' stroke='%23F9FBF4' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M24 20H11l3.2 3.2' stroke='%23F9FBF4' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      // Paint the right theme on the first frame, before React boots.
+      try {
+        var saved = JSON.parse(localStorage.getItem('spliteasy.v1') || 'null');
+        var theme =
+          saved && saved.theme === 'dark'
+            ? 'dark'
+            : saved && saved.theme === 'light'
+              ? 'light'
+              : window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light';
+        var palettes = ['trip', 'hostel', 'flat', 'party'];
+        var palette = saved && palettes.indexOf(saved.palette) > -1 ? saved.palette : 'trip';
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.dataset.palette = palette;
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
