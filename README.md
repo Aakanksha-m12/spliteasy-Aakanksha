@@ -4,6 +4,9 @@ A shared-expense page that does the awkward maths for you. Add what was spent, w
 
 Built for the CodGen Week 1 task (MERN track, frontend only). All data lives in the browser for now; the backend arrives in Week 2.
 
+**Live:** https://spliteasy-aakanksha.vercel.app/  
+**Repo:** https://github.com/Aakanksha-m12/spliteasy-Aakanksha
+
 ## The brief's example
 
 Aman spends ₹900, Riya spends ₹300, Karan spends ₹0:
@@ -24,6 +27,7 @@ The app ships with this data as its starting point, so the numbers can be checke
 - Delete an expense with a 6-second Undo.
 - Live total, per-person share, and `paid − share` balances.
 - Settle-up suggestions using the fewest payments.
+- Receipt-inspired design: a torn paper tab, dotted leaders, a total stub, butter settle slips, and a warm dark mode.
 - Four colour palettes (Trip / Hostel / Flat / Party), each with a light and dark version.
 - Everything persists in `localStorage`, so a reload keeps your group.
 - Responsive down to small phones, with keyboard focus states and reduced-motion support.
@@ -62,10 +66,11 @@ src/
   components/
     GroupBar.jsx          people chips + add/remove
     ExpenseForm.jsx       description, amount, payer, participants
-    SummaryCard.jsx       total, paid rows, equal share
-    ExpenseList.jsx       receipt-style ledger with delete
+    SummaryCard.jsx       totals docket: total spent + equal share
+    Receipt.jsx           the torn paper tab, header, subtotal, barcode
+    ExpenseList.jsx       receipt lines with delete
     Balances.jsx          paid − share per person
-    SettleUp.jsx          fewest-payments suggestion
+    SettleUp.jsx          fewest-payments suggestion slips
     Footer.jsx            palette switcher
     Toast.jsx             messages + undo
     Avatar.jsx, Icons.jsx
@@ -73,7 +78,6 @@ src/
     money.js              paise parsing, formatting, even split
     balance.js            balances, uniform-split check, settlements
     storage.js            validation + localStorage
-    glyphs.js             description → icon
   styles.css              design tokens, palettes, layout
 ```
 
@@ -81,4 +85,4 @@ src/
 
 - Frontend only for Week 1 — no API calls. `src/lib/storage.js` is the single place to swap in a backend later.
 - The theme is applied before React boots, so there is no flash of the wrong colour scheme.
-- Tested in current Chromium-based browsers. `color-mix()` and `field-sizing` are used for the visual polish.
+- Tested in current Chromium-based browsers. `color-mix()`, CSS masks and `:focus-visible` are used for the visual polish.

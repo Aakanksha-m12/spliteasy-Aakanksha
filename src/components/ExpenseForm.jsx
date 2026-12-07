@@ -91,8 +91,8 @@ export function ExpenseForm({ people, onAdd }) {
   }
 
   return (
-    <section className="card form-card" aria-label="Add an expense">
-      <h2 className="eyebrow">Add an expense</h2>
+    <section className="form-card" aria-label="Add an expense">
+      <h2 className="eyebrow">Add to the tab</h2>
 
       <form onSubmit={submit} noValidate>
         <label className="field">

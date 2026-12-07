@@ -1,8 +1,8 @@
 export const PALETTES = [
-  { id: 'trip', label: 'Trip', paper: '#EEF1E6' },
-  { id: 'hostel', label: 'Hostel', paper: '#F8F3EA' },
-  { id: 'flat', label: 'Flat', paper: '#F7EDE6' },
-  { id: 'party', label: 'Party', paper: '#F7ECE9' },
+  { id: 'trip', label: 'Trip', stage: '#C3D8CC', dark: '#121A16' },
+  { id: 'hostel', label: 'Hostel', stage: '#DED4BD', dark: '#191710' },
+  { id: 'flat', label: 'Flat', stage: '#E6D0C2', dark: '#1A1411' },
+  { id: 'party', label: 'Party', stage: '#DDC9D2', dark: '#1A1317' },
 ];
 
 const STORAGE_KEY = 'spliteasy.v1';

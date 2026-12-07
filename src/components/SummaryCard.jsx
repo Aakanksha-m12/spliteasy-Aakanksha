@@ -4,43 +4,25 @@ export function SummaryCard({ people, expenses, total, rows, allShared }) {
   const share = allShared ? (rows[0]?.share ?? 0) : null;
 
   return (
-    <section className="card summary" aria-label="Totals">
-      <div className="card-head">
-        <h2 className="eyebrow">Total spent</h2>
+    <section className="docket" aria-label="Totals">
+      <div className="docket-cell">
+        <span className="docket-label">Total spent</span>
+        <b className="docket-fig">{formatAmount(total)}</b>
+        <span className="docket-note">
+          {expenses.length} {expenses.length === 1 ? 'line' : 'lines'} · {people.length} friends
+        </span>
       </div>
 
-      <div className="total">{formatAmount(total)}</div>
-      <p className="split-note">
-        {!expenses.length
-          ? 'Nothing spent yet'
-          : allShared
-            ? `Split equally between ${people.length}`
-            : 'Split by who shared each expense'}
-      </p>
-
-      <div className="sum-mid">
-        <ul className="paid-list">
-          {rows.map((row) => (
-            <li key={row.id}>
-              <span>
-                <i style={{ background: `var(--t${(row.tone ?? 0) + 1})` }} />
-                {row.name} paid
-              </span>
-              <b>{formatAmount(row.paid)}</b>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <div className="sum-bottom">
-        <div className="sum-row">
-          <span>Each person pays</span>
-          {share === null ? (
-            <b className="varies">Varies</b>
-          ) : (
-            <b className="serif">{formatAmount(share)}</b>
-          )}
-        </div>
+      <div className="docket-cell docket-right">
+        <span className="docket-label">Each person pays</span>
+        {share === null ? (
+          <b className="docket-fig varies">Varies</b>
+        ) : (
+          <b className="docket-fig">{formatAmount(share)}</b>
+        )}
+        <span className="docket-note hand">
+          {share === null ? 'depends who shared' : 'fair share, per person'}
+        </span>
       </div>
     </section>
   );

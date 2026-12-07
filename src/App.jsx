@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Balances } from './components/Balances.jsx';
 import { ExpenseForm } from './components/ExpenseForm.jsx';
-import { ExpenseList } from './components/ExpenseList.jsx';
 import { Footer } from './components/Footer.jsx';
 import { GroupBar } from './components/GroupBar.jsx';
 import { Logo, Moon, Sun } from './components/Icons.jsx';
+import { Receipt } from './components/Receipt.jsx';
 import { SettleUp } from './components/SettleUp.jsx';
 import { SummaryCard } from './components/SummaryCard.jsx';
 import { Toast } from './components/Toast.jsx';
@@ -42,9 +42,9 @@ export default function App() {
     root.dataset.palette = palette;
 
     const meta = document.querySelector('meta[name="theme-color"]');
-    const paper =
-      theme === 'dark' ? '#241E18' : (PALETTES.find((option) => option.id === palette)?.paper ?? '#EEF1E6');
-    if (meta) meta.setAttribute('content', paper);
+    const stock = PALETTES.find((option) => option.id === palette);
+    const stage = theme === 'dark' ? (stock?.dark ?? '#121A16') : (stock?.stage ?? '#C3D8CC');
+    if (meta) meta.setAttribute('content', stage);
   }, [theme, palette]);
 
   useEffect(() => {
@@ -163,7 +163,7 @@ export default function App() {
 
   return (
     <div className="app">
-      <header className="topbar">
+      <header className="top">
         <div className="brand">
           <span className="mark">
             <Logo />
@@ -173,12 +173,13 @@ export default function App() {
 
         <button
           type="button"
-          className="iconbtn"
+          className="theme-pill"
           onClick={() => setState((current) => ({ ...current, theme: current.theme === 'dark' ? 'light' : 'dark' }))}
           aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
           title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
         >
-          {theme === 'dark' ? <Sun /> : <Moon />}
+          {theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
+          <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
         </button>
       </header>
 
@@ -193,7 +194,7 @@ export default function App() {
           title="Click to rename your group"
           spellCheck={false}
         />
-        <p className="sub">
+        <p className="hero-meta">
           {people.length} friends · {expenses.length ? expenseLabel : 'no expenses yet'}
           {expenses.length ? ` · ${formatAmount(total)} spent` : ''}
         </p>
@@ -202,20 +203,39 @@ export default function App() {
       <GroupBar people={people} maxPeople={MAX_PEOPLE} onAdd={addPerson} onRemove={removePerson} />
 
       <main>
-        <div className="top-grid">
-          <ExpenseForm people={people} onAdd={addExpense} />
-          <SummaryCard
-            people={people}
-            expenses={expenses}
-            total={total}
-            rows={rows}
-            allShared={allShared}
-          />
-        </div>
+        <SummaryCard
+          people={people}
+          expenses={expenses}
+          total={total}
+          rows={rows}
+          allShared={allShared}
+        />
 
-        <ExpenseList expenses={expenses} peopleById={peopleById} onDelete={deleteExpense} />
-        <Balances rows={rows} />
-        <SettleUp payments={payments} hasExpenses={expenses.length > 0} />
+        <div className="board">
+          <div className="board-main">
+            <Receipt
+              people={people}
+              expenses={expenses}
+              peopleById={peopleById}
+              onDelete={deleteExpense}
+              total={total}
+            />
+
+            <div className="settle-wrap">
+              <SettleUp payments={payments} hasExpenses={expenses.length > 0} />
+            </div>
+          </div>
+
+          <div className="board-side">
+            <div className="form-wrap">
+              <ExpenseForm people={people} onAdd={addExpense} />
+            </div>
+
+            <div className="balances-wrap">
+              <Balances rows={rows} />
+            </div>
+          </div>
+        </div>
       </main>
 
       <Footer palette={palette} onPalette={(next) => setState((current) => ({ ...current, palette: next }))} />
