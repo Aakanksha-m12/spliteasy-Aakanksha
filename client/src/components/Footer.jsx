@@ -5,7 +5,7 @@ export function Footer({ palette, onPalette }) {
   return (
     <footer className="foot">
       <span className="foot-left">
-        <Lock /> Saved on this device
+        <Lock /> Synced with the server
       </span>
 
       <div className="palettes" role="group" aria-label="Colour theme">
