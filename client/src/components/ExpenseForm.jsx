@@ -8,10 +8,10 @@ export function ExpenseForm({ people, onAdd }) {
   const [amount, setAmount] = useState('');
   const [paidBy, setPaidBy] = useState(people[0]?.id ?? '');
   const [sharedBy, setSharedBy] = useState(() => people.map((person) => person.id));
-  const [error, setError] = useState('');
   const descRef = useRef(null);
   const prevPeopleRef = useRef(people.map((person) => person.id));
-
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
   const peopleKey = people.map((person) => person.id).join('|');
 
   // Keep the draft in step with the group: drop people who left, include people who joined,
@@ -49,7 +49,7 @@ export function ExpenseForm({ people, onAdd }) {
     }
   }
 
-  function submit(event) {
+  async function submit(event) {
     event.preventDefault();
 
     const cleanDesc = desc.trim();
@@ -77,12 +77,16 @@ export function ExpenseForm({ people, onAdd }) {
 
     const ordered = people.filter((person) => sharedBy.includes(person.id)).map((person) => person.id);
 
-    onAdd({
+        setSaving(true);
+    const saved = await onAdd({
       desc: cleanDesc.slice(0, 60),
       amount: paise,
       paidBy,
       sharedBy: ordered,
     });
+    setSaving(false);
+
+    if (!saved) return;
 
     setDesc('');
     setAmount('');
@@ -171,10 +175,11 @@ export function ExpenseForm({ people, onAdd }) {
           </p>
         ) : null}
 
-        <button type="submit" className="btn-primary">
-          Add expense
+        <button type="submit" className="btn-primary" disabled={saving}>
+          {saving ? 'Adding…' : 'Add expense'}
         </button>
       </form>
     </section>
   );
-}
+  }
+

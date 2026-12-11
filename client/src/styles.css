@@ -1455,3 +1455,42 @@ button {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ------------------------------------------------------------------
+   Loading / error states
+------------------------------------------------------------------- */
+
+.state-card {
+  max-width: 430px;
+  margin: 42px auto 0;
+  padding: 30px 26px 32px;
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-card);
+  text-align: center;
+}
+
+.state-title {
+  margin: 0 0 8px;
+  font: 600 34px/1 var(--hand);
+  color: var(--ink);
+}
+
+.state-copy {
+  margin: 0;
+  font: 400 13px/1.6 var(--ui);
+  color: var(--muted);
+}
+
+.state-card .btn-primary {
+  max-width: 220px;
+  margin: 18px auto 0;
+}
+
+@media (max-width: 560px) {
+  .state-card {
+    margin-top: 24px;
+    padding: 24px 20px 26px;
+  }
+}

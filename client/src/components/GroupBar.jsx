@@ -4,10 +4,12 @@ import { Plus } from './Icons.jsx';
 
 export function GroupBar({ people, maxPeople, onAdd, onRemove }) {
   const [adding, setAdding] = useState(false);
-  const [name, setName] = useState('');
   const inputRef = useRef(null);
 
   const atMax = people.length >= maxPeople;
+
+  const [name, setName] = useState('');
+  const [saving, setSaving] = useState(false);
 
   function open() {
     setName('');
@@ -20,13 +22,19 @@ export function GroupBar({ people, maxPeople, onAdd, onRemove }) {
     setName('');
   }
 
-  function submit(event) {
-    event.preventDefault();
-    if (onAdd(name)) {
-      setName('');
-      inputRef.current?.focus();
-    }
+  async function submit(event) {
+  event.preventDefault();
+  if (saving) return;
+
+  setSaving(true);
+  const ok = await onAdd(name);
+  setSaving(false);
+
+  if (ok) {
+    setName('');
+    inputRef.current?.focus();
   }
+}
 
   return (
     <div className="groupbar">
@@ -61,9 +69,11 @@ export function GroupBar({ people, maxPeople, onAdd, onRemove }) {
             maxLength={18}
             aria-label="New person's name"
           />
-          <button type="submit" className="mini">
-            Add
+
+          <button type="submit" className="mini" disabled={saving}>
+           {saving ? 'Adding…' : 'Add'}
           </button>
+         
           <button type="button" className="mini ghost" onClick={close}>
             Cancel
           </button>

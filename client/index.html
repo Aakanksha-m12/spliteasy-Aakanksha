@@ -22,7 +22,7 @@
     <script>
       // Paint the right theme on the first frame, before React boots.
       try {
-        var saved = JSON.parse(localStorage.getItem('spliteasy.v1') || 'null');
+        var saved = JSON.parse(localStorage.getItem('spliteasy.prefs.v1') || localStorage.getItem('spliteasy.v1') || 'null');
         var theme =
           saved && saved.theme === 'dark'
             ? 'dark'

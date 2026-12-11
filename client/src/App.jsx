@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Balances } from './components/Balances.jsx';
 import { ExpenseForm } from './components/ExpenseForm.jsx';
 import { Footer } from './components/Footer.jsx';
@@ -8,24 +8,28 @@ import { Receipt } from './components/Receipt.jsx';
 import { SettleUp } from './components/SettleUp.jsx';
 import { SummaryCard } from './components/SummaryCard.jsx';
 import { Toast } from './components/Toast.jsx';
+import { api } from './lib/api.js';
+import { toApiExpense, toExpense, toPerson } from './lib/adapters.js';
 import { buildSettlements, computeBalances, isUniformSplit } from './lib/balance.js';
-import { formatAmount, uid } from './lib/money.js';
-import { loadState, PALETTES, prefersDark, saveState, seed } from './lib/storage.js';
+import { formatAmount } from './lib/money.js';
+import { defaultPrefs, loadPrefs, PALETTES, prefersDark, savePrefs } from './lib/storage.js';
 
 const MAX_PEOPLE = 6;
 
-function firstState() {
-  const stored = loadState();
+function firstPrefs() {
+  const stored = loadPrefs();
   if (stored) return stored;
-  return {
-    ...seed,
-    theme: prefersDark() ? 'dark' : 'light',
-  };
+  return { ...defaultPrefs, theme: prefersDark() ? 'dark' : 'light' };
 }
 
 export default function App() {
-  const [state, setState] = useState(firstState);
-  const { groupName, people, expenses, theme, palette } = state;
+  const [prefs, setPrefs] = useState(firstPrefs);
+  const { groupName, theme, palette } = prefs;
+
+  const [people, setPeople] = useState([]);
+  const [expenses, setExpenses] = useState([]);
+  const [status, setStatus] = useState('loading');
+  const [loadError, setLoadError] = useState('');
 
   const [toast, setToast] = useState(null);
   const toastTimer = useRef(null);
@@ -35,6 +39,34 @@ export default function App() {
   const allShared = useMemo(() => isUniformSplit(people, expenses), [people, expenses]);
   const payments = useMemo(() => buildSettlements(rows), [rows]);
   const peopleById = useMemo(() => new Map(people.map((person) => [person.id, person])), [people]);
+  const peopleByName = useMemo(
+    () => new Map(people.map((person) => [person.name.toLowerCase(), person])),
+    [people],
+  );
+
+  const applyDocs = useCallback((peopleDocs, expenseDocs) => {
+    const nextPeople = peopleDocs.map(toPerson);
+    const byName = new Map(nextPeople.map((person) => [person.name.toLowerCase(), person]));
+    setPeople(nextPeople);
+    setExpenses(expenseDocs.map((doc) => toExpense(doc, byName)));
+  }, []);
+
+  const load = useCallback(async () => {
+    setStatus('loading');
+    setLoadError('');
+    try {
+      const [peopleDocs, expenseDocs] = await Promise.all([api.people.list(), api.expenses.list()]);
+      applyDocs(peopleDocs, expenseDocs);
+      setStatus('ready');
+    } catch (error) {
+      setLoadError(error.message);
+      setStatus('error');
+    }
+  }, [applyDocs]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -52,8 +84,8 @@ export default function App() {
   }, [groupName]);
 
   useEffect(() => {
-    saveState(state);
-  }, [state]);
+    savePrefs(prefs);
+  }, [prefs]);
 
   useEffect(() => () => clearTimeout(toastTimer.current), []);
 
@@ -80,17 +112,17 @@ export default function App() {
   }
 
   function renameGroup(value) {
-    setState((current) => ({ ...current, groupName: value.slice(0, 40) }));
+    setPrefs((current) => ({ ...current, groupName: value.slice(0, 40) }));
   }
 
   function tidyGroupName() {
-    setState((current) => {
+    setPrefs((current) => {
       const clean = current.groupName.replace(/\s+/g, ' ').trim();
       return { ...current, groupName: clean || 'Our group' };
     });
   }
 
-  function addPerson(raw) {
+  async function addPerson(raw) {
     const name = String(raw).replace(/\s+/g, ' ').trim();
 
     if (!name) {
@@ -106,59 +138,84 @@ export default function App() {
       return false;
     }
 
-    const tone = [0, 1, 2, 3, 4, 5].find((candidate) => !people.some((person) => person.tone === candidate)) ?? 0;
-
-    setState((current) => ({
-      ...current,
-      people: [...current.people, { id: uid('p'), name: name.slice(0, 18), tone }],
-    }));
-    return true;
+    try {
+      const doc = await api.people.create(name);
+      setPeople((current) => [...current, toPerson(doc, current.length)]);
+      return true;
+    } catch (error) {
+      notify(error.message);
+      return false;
+    }
   }
 
-  function removePerson(person) {
+  async function removePerson(person) {
     if (people.length <= 2) {
       notify('A group needs at least two people.');
       return;
     }
 
-    const involved = expenses.some(
+    const involved = expenses.filter(
       (expense) => expense.paidBy === person.id || expense.sharedBy.includes(person.id),
     );
-    if (involved) {
-      notify(`${person.name} is part of an expense — delete that one first.`);
+
+    if (involved.length) {
+      const ok = window.confirm(
+        `Remove ${person.name}? This also deletes ${involved.length} expense${
+          involved.length === 1 ? '' : 's'
+        } they are part of.`,
+      );
+      if (!ok) return;
+    }
+
+    try {
+      const result = await api.people.remove(person.id);
+      const [peopleDocs, expenseDocs] = await Promise.all([api.people.list(), api.expenses.list()]);
+      applyDocs(peopleDocs, expenseDocs);
+
+      notify(
+        result.deletedExpenses
+          ? `Removed ${person.name} and ${result.deletedExpenses} expense${
+              result.deletedExpenses === 1 ? '' : 's'
+            }.`
+          : `Removed ${person.name}.`,
+      );
+    } catch (error) {
+      notify(error.message);
+    }
+  }
+
+  async function addExpense(payload) {
+    try {
+      const doc = await api.expenses.create(toApiExpense(payload, peopleById));
+      setExpenses((current) => [toExpense(doc, peopleByName), ...current]);
+      return true;
+    } catch (error) {
+      notify(error.message);
+      return false;
+    }
+  }
+
+  async function deleteExpense(expense) {
+    try {
+      await api.expenses.remove(expense.id);
+    } catch (error) {
+      notify(error.message);
       return;
     }
 
-    setState((current) => ({
-      ...current,
-      people: current.people.filter((member) => member.id !== person.id),
-    }));
-  }
+    setExpenses((current) => current.filter((item) => item.id !== expense.id));
 
-  function addExpense(payload) {
-    const expense = { id: uid('e'), createdAt: Date.now(), ...payload };
-    setState((current) => ({ ...current, expenses: [expense, ...current.expenses] }));
-  }
-
-  function deleteExpense(expense) {
-    const index = expenses.findIndex((item) => item.id === expense.id);
-    if (index === -1) return;
-
-    setState((current) => ({
-      ...current,
-      expenses: current.expenses.filter((item) => item.id !== expense.id),
-    }));
-
-    notify(`Deleted “${expense.desc}”.`, () => {
-      setState((current) => {
-        if (current.expenses.some((item) => item.id === expense.id)) return current;
-        const next = [...current.expenses];
-        next.splice(Math.min(index, next.length), 0, expense);
-        return { ...current, expenses: next };
-      });
+    notify(`Deleted “${expense.desc}”.`, async () => {
+      try {
+        const doc = await api.expenses.create(toApiExpense(expense, peopleById));
+        setExpenses((current) => [toExpense(doc, peopleByName), ...current]);
+      } catch (error) {
+        notify(error.message);
+      }
     });
   }
 
+  const ready = status === 'ready';
   const expenseLabel = `${expenses.length} ${expenses.length === 1 ? 'expense' : 'expenses'}`;
 
   return (
@@ -174,7 +231,9 @@ export default function App() {
         <button
           type="button"
           className="theme-pill"
-          onClick={() => setState((current) => ({ ...current, theme: current.theme === 'dark' ? 'light' : 'dark' }))}
+          onClick={() =>
+            setPrefs((current) => ({ ...current, theme: current.theme === 'dark' ? 'light' : 'dark' }))
+          }
           aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
           title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
         >
@@ -195,50 +254,79 @@ export default function App() {
           spellCheck={false}
         />
         <p className="hero-meta">
-          {people.length} friends · {expenses.length ? expenseLabel : 'no expenses yet'}
-          {expenses.length ? ` · ${formatAmount(total)} spent` : ''}
+          {!ready
+            ? status === 'loading'
+              ? 'Opening the tab…'
+              : 'Server offline'
+            : `${people.length} friends · ${expenses.length ? expenseLabel : 'no expenses yet'}${
+                expenses.length ? ` · ${formatAmount(total)} spent` : ''
+              }`}
         </p>
       </div>
 
-      <GroupBar people={people} maxPeople={MAX_PEOPLE} onAdd={addPerson} onRemove={removePerson} />
+      {ready ? (
+        <GroupBar people={people} maxPeople={MAX_PEOPLE} onAdd={addPerson} onRemove={removePerson} />
+      ) : null}
 
-      <main>
-        <SummaryCard
-          people={people}
-          expenses={expenses}
-          total={total}
-          rows={rows}
-          allShared={allShared}
-        />
+      {status === 'loading' ? (
+        <main>
+          <div className="state-card">
+            <p className="state-title">Opening the tab…</p>
+            <p className="state-copy">Fetching your people and expenses from the server.</p>
+          </div>
+        </main>
+      ) : status === 'error' ? (
+        <main>
+          <div className="state-card">
+            <p className="state-title">Can’t reach the server</p>
+            <p className="state-copy">{loadError}</p>
+            <button type="button" className="btn-primary" onClick={load}>
+              Try again
+            </button>
+          </div>
+        </main>
+      ) : (
+        <main>
+          <SummaryCard
+            people={people}
+            expenses={expenses}
+            total={total}
+            rows={rows}
+            allShared={allShared}
+          />
 
-        <div className="board">
-          <div className="board-main">
-            <Receipt
-              people={people}
-              expenses={expenses}
-              peopleById={peopleById}
-              onDelete={deleteExpense}
-              total={total}
-            />
+          <div className="board">
+            <div className="board-main">
+              <Receipt
+                people={people}
+                expenses={expenses}
+                peopleById={peopleById}
+                onDelete={deleteExpense}
+                total={total}
+              />
 
-            <div className="settle-wrap">
-              <SettleUp payments={payments} hasExpenses={expenses.length > 0} />
+              <div className="settle-wrap">
+                <SettleUp payments={payments} hasExpenses={expenses.length > 0} />
+              </div>
+            </div>
+
+            <div className="board-side">
+              <div className="form-wrap">
+                <ExpenseForm people={people} onAdd={addExpense} />
+              </div>
+
+              <div className="balances-wrap">
+                <Balances rows={rows} />
+              </div>
             </div>
           </div>
+        </main>
+      )}
 
-          <div className="board-side">
-            <div className="form-wrap">
-              <ExpenseForm people={people} onAdd={addExpense} />
-            </div>
-
-            <div className="balances-wrap">
-              <Balances rows={rows} />
-            </div>
-          </div>
-        </div>
-      </main>
-
-      <Footer palette={palette} onPalette={(next) => setState((current) => ({ ...current, palette: next }))} />
+      <Footer
+        palette={palette}
+        onPalette={(next) => setPrefs((current) => ({ ...current, palette: next }))}
+      />
 
       <Toast toast={toast} onUndo={handleUndo} />
     </div>
