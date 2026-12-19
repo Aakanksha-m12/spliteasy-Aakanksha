@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AppHeader } from '../components/AppHeader.jsx';
-import { Balances } from '../components/Balances.jsx';
 import { ConfirmDialog } from '../components/ConfirmDialog.jsx';
 import { ExpenseForm } from '../components/ExpenseForm.jsx';
 import { ExpenseList } from '../components/ExpenseList.jsx';
@@ -307,21 +306,17 @@ export function GroupPage() {
                 <ExpenseList expenses={expenses} peopleById={peopleById} onDelete={deleteExpense} />
               </section>
             </div>
-
-            <div className="gp-area-balances">
-              <Balances rows={rows} selfId={selfId} />
-            </div>
           </div>
 
           <div className="gp-col gp-col-side">
             <div className="gp-area-composer">
               <ExpenseForm people={people} onAdd={addExpense} autoFocus={addFromQuery} />
             </div>
-
-            <div className="gp-area-settle" ref={settleRef}>
-              <SettleUp payments={payments} hasExpenses={expenses.length > 0} />
-            </div>
           </div>
+        </div>
+
+        <div className="gp-area-settle" ref={settleRef}>
+          <SettleUp payments={payments} hasExpenses={expenses.length > 0} />
         </div>
       </main>
 

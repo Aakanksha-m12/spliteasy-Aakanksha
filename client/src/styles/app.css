@@ -24,7 +24,7 @@
 
 .ov-eyebrow {
   margin: 0 0 10px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -69,7 +69,7 @@
 
 .stat-lbl {
   display: block;
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -80,7 +80,7 @@
   display: block;
   font-family: var(--font-display);
   font-weight: 500;
-  font-size: clamp(24px, 2.2vw, 30px);
+  font-size: clamp(27px, 2.4vw, 33px);
   line-height: 1.1;
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
@@ -96,7 +96,7 @@
 
 .stat-val small {
   font-family: var(--font-ui);
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 500;
   color: var(--ink-2);
   letter-spacing: 0;
@@ -105,7 +105,7 @@
 
 .stat-note {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.45;
   color: var(--ink-2);
 }
@@ -167,7 +167,7 @@
   background: var(--input-bg);
   color: var(--ink);
   padding: 0 14px 0 40px;
-  font-size: 14px;
+  font-size: 15px;
   outline: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
@@ -195,7 +195,7 @@
   border: 1px solid var(--line-strong);
   background: transparent;
   color: var(--ink);
-  font-size: 13.5px;
+  font-size: 14.5px;
   font-weight: 500;
   white-space: nowrap;
   line-height: 1;
@@ -223,7 +223,7 @@
   background: var(--input-bg);
   color: var(--ink);
   padding: 0 34px 0 14px;
-  font-size: 13.5px;
+  font-size: 14.5px;
   font-weight: 500;
   cursor: pointer;
   appearance: none;
@@ -247,7 +247,7 @@
   height: 40px;
   padding: 0 18px;
   border-radius: 12px;
-  font-size: 13.5px;
+  font-size: 14.5px;
 }
 
 /* ---------- Group rows ---------- */
@@ -328,7 +328,7 @@
 .grow-name {
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: 21px;
+  font-size: 23px;
   line-height: 1.2;
   letter-spacing: -0.005em;
   color: var(--ink);
@@ -344,7 +344,7 @@
 }
 
 .grow-meta {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--ink-2);
 }
 
@@ -363,7 +363,7 @@
 }
 
 .grow-more {
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--ink-2);
   padding: 0 3px;
@@ -379,7 +379,7 @@
 }
 
 .grow-spent span {
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -389,7 +389,7 @@
 .grow-spent b {
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: 19px;
+  font-size: 21px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   line-height: 1.2;
@@ -413,7 +413,7 @@
   width: 172px;
   height: 42px;
   padding: 0 16px;
-  font-size: 14px;
+  font-size: 15px;
 }
 
 /* ---------- Ledger states ---------- */
@@ -429,7 +429,7 @@
 .lstate h2 {
   font-family: var(--font-display);
   font-weight: 500;
-  font-size: 30px;
+  font-size: 32px;
   line-height: 1.15;
   margin: 6px 0 0;
 }
@@ -438,7 +438,7 @@
   max-width: 400px;
   margin: 0;
   color: var(--ink-2);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.6;
 }
 
@@ -523,7 +523,7 @@
 }
 
 .ng-count {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.1em;
   color: var(--ink-3);
@@ -556,7 +556,7 @@
 
 .ng-hint {
   margin: 10px 0 0;
-  font-size: 12.5px;
+  font-size: 13.5px;
   color: var(--ink-2);
   line-height: 1.5;
 }
@@ -592,7 +592,7 @@
   gap: 7px;
   margin-bottom: 14px;
   color: var(--ink-2);
-  font-size: 14.5px;
+  font-size: 15.5px;
   font-weight: 500;
   text-decoration: none;
 }
@@ -611,7 +611,7 @@
 .gp-title {
   font-family: var(--font-display);
   font-weight: 500;
-  font-size: clamp(34px, 4.4vw, 50px);
+  font-size: clamp(37px, 4.5vw, 53px);
   line-height: 1.04;
   letter-spacing: -0.02em;
   margin: 0;
@@ -631,7 +631,7 @@
 }
 
 .people-label {
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -645,7 +645,7 @@
   border: 1px dashed var(--line-strong);
   background: transparent;
   color: var(--ink-2);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 500;
   display: inline-flex;
   align-items: center;
@@ -669,14 +669,14 @@
 }
 
 .chip-form input {
-  height: 36px;
-  width: 130px;
+  height: 38px;
+  width: 148px;
   border-radius: 999px;
   border: 1px solid var(--line-strong);
   background: var(--input-bg);
   color: var(--ink);
   padding: 0 12px;
-  font-size: 14px;
+  font-size: 15px;
   outline: none;
 }
 
@@ -684,31 +684,76 @@
   border-color: var(--focus);
 }
 
-.gp-stats {
+/* One slim summary strip replaces the three stat cards */
+.gp-glance {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  margin-bottom: 30px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 16px 0;
+  margin-bottom: 24px;
+}
+
+.glance-item {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  padding: 2px 26px;
+  border-left: 1px solid var(--line);
+}
+
+.glance-item:first-child {
+  border-left: 0;
+}
+
+.glance-lbl {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.glance-val {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(25px, 2.2vw, 31px);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.glance-val.owed {
+  color: var(--green);
+}
+
+.glance-val.owe {
+  color: var(--orange);
+}
+
+.glance-note {
+  font-size: 14px;
+  color: var(--ink-2);
+  line-height: 1.4;
 }
 
 .gp-board {
   display: grid;
-  grid-template-columns: minmax(0, 1.9fr) minmax(340px, 1fr);
+  grid-template-columns: minmax(0, 1.8fr) minmax(360px, 1fr);
   gap: 26px;
   align-items: start;
+  margin-bottom: 26px;
 }
 
 .gp-col {
-  display: flex;
-  flex-direction: column;
-  gap: 26px;
   min-width: 0;
 }
 
 .gp-area-expenses,
 .gp-area-settle,
-.gp-area-composer,
-.gp-area-balances {
+.gp-area-composer {
   min-width: 0;
 }
 
@@ -732,14 +777,14 @@
 .panel-title {
   font-family: var(--font-display);
   font-weight: 500;
-  font-size: 25px;
+  font-size: 28px;
   line-height: 1.15;
   letter-spacing: -0.01em;
   margin: 0;
 }
 
 .panel-note {
-  font-size: 13.5px;
+  font-size: 14.5px;
   color: var(--ink-3);
   white-space: nowrap;
 }
@@ -781,15 +826,15 @@
 }
 
 .xrow-desc {
-  font-size: 17px;
+  font-size: 19px;
   font-weight: 600;
   line-height: 1.3;
   overflow-wrap: anywhere;
 }
 
 .xrow-paid {
-  margin: 4px 0 0;
-  font-size: 13.5px;
+  margin: 5px 0 0;
+  font-size: 15px;
   color: var(--ink-2);
   line-height: 1.5;
 }
@@ -812,12 +857,12 @@
   display: inline-flex;
   align-items: baseline;
   gap: 6px;
-  padding: 5px 11px;
+  padding: 6px 12px;
   border-radius: 999px;
   border: 1px solid var(--line);
   background: var(--surface-2);
   color: var(--ink-2);
-  font-size: 13px;
+  font-size: 14.5px;
   line-height: 1.2;
 }
 
@@ -830,7 +875,7 @@
 .xrow-amt {
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: 21px;
+  font-size: 23px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -862,19 +907,23 @@
   display: block;
   font-family: var(--font-display);
   font-weight: 500;
-  font-size: 20px;
+  font-size: 22px;
   margin-bottom: 4px;
 }
 
 .xempty span {
-  font-size: 13.5px;
+  font-size: 15px;
   color: var(--ink-2);
 }
 
 /* Settle up */
-.settle-list {
-  display: flex;
-  flex-direction: column;
+.settle-panel {
+  min-width: 0;
+}
+
+.settle-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 12px;
 }
 
@@ -883,13 +932,13 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 15px 18px;
+  padding: 16px 20px;
   border-radius: 14px;
   background: var(--surface-2);
 }
 
 .settle-who {
-  font-size: 15px;
+  font-size: 16.5px;
   color: var(--ink-2);
   min-width: 0;
 }
@@ -902,7 +951,7 @@
 .settle-amt {
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: 20px;
+  font-size: 22px;
   font-variant-numeric: tabular-nums;
   color: var(--green);
   white-space: nowrap;
@@ -910,7 +959,7 @@
 
 .settle-even {
   margin: 0;
-  font-size: 15.5px;
+  font-size: 17px;
   color: var(--ink-2);
 }
 
@@ -960,7 +1009,7 @@
   border: 1px solid var(--line-strong);
   background: transparent;
   color: var(--ink-2);
-  font-size: 13.5px;
+  font-size: 14.5px;
   line-height: 1.2;
 }
 
@@ -987,7 +1036,7 @@
 
 .hint {
   margin: 10px 0 0;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--ink-3);
   line-height: 1.5;
 }
@@ -999,108 +1048,16 @@
   background: var(--surface-2);
   border: 1px solid var(--line);
   color: var(--ink);
-  font-size: 13.5px;
+  font-size: 14.5px;
   font-weight: 500;
   line-height: 1.45;
 }
 
-/* Balances */
-.b-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.b-row {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  padding: 15px 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.b-row:first-child {
-  padding-top: 2px;
-}
-
-.b-row:last-child {
-  border-bottom: 0;
-  padding-bottom: 2px;
-}
-
-.b-row .av {
-  width: 36px;
-  height: 36px;
-  font-size: 13.5px;
-}
-
-.b-main {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.b-name {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 15.5px;
-  font-weight: 600;
-  line-height: 1.2;
-}
-
-.b-paid {
-  font-size: 13.5px;
-  color: var(--ink-2);
-  line-height: 1.4;
-}
-
-.b-paid b {
-  color: var(--ink);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.b-fig {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  text-align: right;
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 20px;
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.b-fig small {
-  font-family: var(--font-ui);
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--ink-2);
-  margin-bottom: 3px;
-}
-
-.b-fig.pos {
-  color: var(--green);
-}
-
-.b-fig.neg {
-  color: var(--orange);
-}
-
-.b-fig.zero {
-  color: var(--ink-2);
-}
-
-.b-foot {
+.panel-foot {
   margin: 16px 0 0;
   padding-top: 14px;
   border-top: 1px solid var(--line);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.55;
   color: var(--ink-3);
 }
@@ -1119,7 +1076,7 @@
 
 .gp-danger p {
   margin: 0;
-  font-size: 14px;
+  font-size: 15px;
   color: var(--ink-2);
   line-height: 1.5;
 }
@@ -1158,9 +1115,7 @@
     grid-template-columns: 1fr;
     grid-template-areas:
       'composer'
-      'expenses'
-      'settle'
-      'balances';
+      'expenses';
   }
 
   .gp-col {
@@ -1171,16 +1126,8 @@
     grid-area: expenses;
   }
 
-  .gp-area-settle {
-    grid-area: settle;
-  }
-
   .gp-area-composer {
     grid-area: composer;
-  }
-
-  .gp-area-balances {
-    grid-area: balances;
   }
 }
 
@@ -1214,7 +1161,7 @@
   }
 
   .grow-name {
-    font-size: 20px;
+    font-size: 22px;
     white-space: normal;
   }
 
@@ -1260,7 +1207,7 @@
     border-radius: 999px;
     background: var(--primary-bg);
     color: var(--primary-ink);
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 600;
     box-shadow: var(--shadow-pop);
   }
@@ -1286,12 +1233,19 @@
     margin-left: auto;
   }
 
-  .gp-stats {
-    grid-template-columns: 1fr 1fr;
+  .gp-glance {
+    grid-template-columns: 1fr;
+    padding: 6px 20px;
   }
 
-  .gp-stats .stat:last-child {
-    grid-column: 1 / -1;
+  .glance-item {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding: 13px 0;
+  }
+
+  .glance-item:first-child {
+    border-top: 0;
   }
 
   .panel {
@@ -1311,14 +1265,6 @@
 
   .row2 {
     grid-template-columns: 1fr;
-  }
-
-  .gp-stats {
-    grid-template-columns: 1fr;
-  }
-
-  .gp-stats .stat:last-child {
-    grid-column: auto;
   }
 
   .modal-foot {

@@ -6,11 +6,11 @@ export function SettleUp({ payments, hasExpenses }) {
   const count = payments.length;
 
   return (
-    <section className="panel" aria-label="Who pays whom">
+    <section className="panel settle-panel" aria-label="Settle up">
       <div className="panel-head">
-        <h2 className="panel-title">Who pays whom</h2>
+        <h2 className="panel-title">Settle up</h2>
         <span className="panel-note">
-          {count === 0 ? 'everyone is even' : `${count} payment${count === 1 ? '' : 's'} to settle`}
+          {count === 0 ? 'everyone is even' : `${count} payment${count === 1 ? '' : 's'} and everyone is square`}
         </span>
       </div>
 
@@ -18,7 +18,7 @@ export function SettleUp({ payments, hasExpenses }) {
         <p className="settle-even">Nobody owes anything here. Everyone is square.</p>
       ) : (
         <>
-          <div className="settle-list">
+          <div className="settle-grid">
             {payments.map((payment, index) => (
               <div className="settle-row" key={`${payment.from}-${payment.to}-${index}`}>
                 <span className="settle-who">
@@ -28,9 +28,8 @@ export function SettleUp({ payments, hasExpenses }) {
               </div>
             ))}
           </div>
-          <p className="b-foot">
-            These are the fewest payments that clear every debt in the group. Once they’re made, everyone
-            is square.
+          <p className="panel-foot">
+            Pay these amounts directly between yourselves — once that’s done, nobody owes anybody.
           </p>
         </>
       )}

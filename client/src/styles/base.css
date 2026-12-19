@@ -67,15 +67,15 @@
 
 :root[data-theme='dark'] {
   /* Dark — lifted green-grey, softened accents so nothing glares */
-  --bg: #2a332d;
-  --surface: #343e38;
-  --surface-2: #3c4842;
-  --surface-3: #47554d;
-  --line: #4f5e55;
-  --line-strong: #6a7b70;
-  --ink: #f6f2e8;
-  --ink-2: #d7dfd7;
-  --ink-3: #bcc7bd;
+  --bg: #303c35;
+  --surface: #3b4942;
+  --surface-2: #46554d;
+  --surface-3: #51625a;
+  --line: #5a6c62;
+  --line-strong: #778c7f;
+  --ink: #f8f4ea;
+  --ink-2: #dfe6df;
+  --ink-3: #c5d0c6;
 
   --primary-bg: #e5c88c;
   --primary-bg-hover: #edd49e;
@@ -84,19 +84,19 @@
   --gold: #e5c88c;
   --gold-soft: #e5c88c;
 
-  --pink: #e59bb4;
-  --pink-bg: #4a3944;
+  --pink: #eba3ba;
+  --pink-bg: #58424f;
   --pink-soft: #e59bb4;
-  --green: #8ed3b1;
-  --green-bg: #374c42;
-  --orange: #efa98a;
-  --orange-bg: #524037;
-  --pill-bg: #425047;
-  --pill-ink: #d7dfd7;
-  --danger: #eda291;
-  --danger-bg: #503a34;
+  --green: #9adebb;
+  --green-bg: #40594c;
+  --orange: #f3b294;
+  --orange-bg: #5e4a3f;
+  --pill-bg: #4b5d53;
+  --pill-ink: #e2e9e2;
+  --danger: #f0a99a;
+  --danger-bg: #5c433c;
   --focus: #e5c88c;
-  --input-bg: #303a34;
+  --input-bg: #36433c;
   --backdrop: rgba(10, 14, 12, 0.55);
 
   --shadow: 0 1px 0 rgba(0, 0, 0, 0.1), 0 20px 44px -30px rgba(0, 0, 0, 0.45);
@@ -104,21 +104,21 @@
 
   --brand-dot-a: #e5c88c;
   --brand-dot-b: #e59bb4;
-  --tile-bg: #37493f;
-  --tile-ink: #98d6b4;
+  --tile-bg: #40564a;
+  --tile-ink: #a4e0bf;
 
-  --t1: #3b5045;
-  --t1-ink: #a2ddc0;
-  --t2: #57453b;
-  --t2-ink: #f0b396;
-  --t3: #543f4d;
-  --t3-ink: #eaa5c0;
-  --t4: #48445c;
-  --t4-ink: #c0b6e8;
-  --t5: #544c38;
-  --t5-ink: #e3cd96;
-  --t6: #3c4e58;
-  --t6-ink: #a3cdd9;
+  --t1: #445c50;
+  --t1-ink: #b4e8cf;
+  --t2: #634f43;
+  --t2-ink: #f6c1a2;
+  --t3: #5f4958;
+  --t3-ink: #f2b3ca;
+  --t4: #534e6a;
+  --t4-ink: #cec5f2;
+  --t5: #5f5642;
+  --t5-ink: #eedaa6;
+  --t6: #455964;
+  --t6-ink: #b4dce7;
 
   color-scheme: dark;
 }
@@ -140,7 +140,7 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-ui);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -241,7 +241,7 @@ p {
 .brand-word {
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: 22px;
+  font-size: 24px;
   letter-spacing: -0.01em;
   line-height: 1;
 }
@@ -268,7 +268,7 @@ p {
 }
 
 .top-nav a {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--ink);
   text-decoration: none;
@@ -298,7 +298,7 @@ p {
   border: 0;
   background: transparent;
   color: var(--ink-2);
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 500;
   padding: 7px 14px;
   border-radius: 9px;
@@ -330,7 +330,7 @@ p {
   color: var(--ink);
   border-radius: 999px;
   padding: 5px 12px 5px 6px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   line-height: 1.1;
 }
@@ -340,14 +340,14 @@ p {
 }
 
 .profile-av {
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   background: var(--pink-soft);
   color: #fff;
   display: grid;
   place-items: center;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   flex: none;
 }
@@ -379,14 +379,14 @@ p {
 .profile-menu-name {
   display: block;
   font-family: var(--font-display);
-  font-size: 19px;
+  font-size: 21px;
   font-weight: 600;
   line-height: 1.2;
 }
 
 .profile-menu-email {
   display: block;
-  font-size: 12.5px;
+  font-size: 13.5px;
   color: var(--ink-3);
   margin-top: 2px;
   word-break: break-all;
@@ -402,7 +402,7 @@ p {
   border: 0;
   background: transparent;
   text-align: left;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 500;
   color: var(--ink);
   text-decoration: none;
@@ -426,7 +426,7 @@ p {
   border-radius: 12px;
   border: 1px solid transparent;
   font-family: var(--font-ui);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
   line-height: 1.1;
   padding: 12px 20px;
@@ -505,13 +505,13 @@ p {
 
 .btn-lg {
   padding: 15px 24px;
-  font-size: 15px;
+  font-size: 16px;
   border-radius: 14px;
 }
 
 .btn-sm {
   padding: 9px 14px;
-  font-size: 13px;
+  font-size: 14px;
   border-radius: 10px;
 }
 
@@ -561,7 +561,7 @@ p {
   background: var(--input-bg);
   color: var(--ink);
   padding: 0 14px;
-  font-size: 15px;
+  font-size: 16px;
   outline: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
   min-width: 0;
@@ -614,20 +614,20 @@ p {
   border-radius: 11px;
   background: var(--danger-bg);
   color: var(--danger);
-  font-size: 13.5px;
+  font-size: 14.5px;
   line-height: 1.45;
 }
 
 .field-error {
   margin: 0;
-  font-size: 12.5px;
+  font-size: 13.5px;
   line-height: 1.4;
   color: var(--danger);
 }
 
 .caps-hint {
   margin: -6px 0 0;
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 500;
   color: var(--orange);
 }
@@ -636,7 +636,7 @@ p {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-size: 14px;
+  font-size: 15px;
   color: var(--ink);
   cursor: pointer;
   user-select: none;
@@ -656,9 +656,9 @@ p {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 7px 14px;
+  padding: 8px 15px;
   border-radius: 999px;
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 600;
   line-height: 1.1;
   white-space: nowrap;
@@ -690,7 +690,7 @@ p {
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  font-size: 9.5px;
+  font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.02em;
   line-height: 1;
@@ -707,7 +707,7 @@ p {
   border-radius: 999px;
   border: 1px solid var(--line-strong);
   background: var(--surface);
-  font-size: 13.5px;
+  font-size: 14.5px;
   font-weight: 500;
   color: var(--ink);
   line-height: 1.2;
@@ -744,7 +744,7 @@ p {
 
 .you-tag {
   display: inline-block;
-  font-size: 9.5px;
+  font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -795,7 +795,7 @@ p {
 .modal-title {
   font-family: var(--font-display);
   font-weight: 500;
-  font-size: 30px;
+  font-size: 32px;
   line-height: 1.1;
   letter-spacing: -0.01em;
   margin: 0 0 6px;
@@ -804,7 +804,7 @@ p {
 .modal-sub {
   margin: 0;
   color: var(--ink-2);
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .modal-close {
@@ -833,7 +833,7 @@ p {
 }
 
 .modal-foot-note {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--ink-2);
 }
 
@@ -858,7 +858,7 @@ p {
   border-radius: 999px;
   background: var(--ink);
   color: var(--bg);
-  font-size: 13.5px;
+  font-size: 14.5px;
   font-weight: 500;
   box-shadow: var(--shadow-pop);
 }
@@ -868,7 +868,7 @@ p {
   background: transparent;
   color: var(--gold-soft);
   font-weight: 700;
-  font-size: 13px;
+  font-size: 14px;
   padding: 0;
 }
 
@@ -910,7 +910,7 @@ p {
 .state-title {
   font-family: var(--font-display);
   font-weight: 500;
-  font-size: 28px;
+  font-size: 30px;
   line-height: 1.15;
   margin: 0;
 }
@@ -919,7 +919,7 @@ p {
   max-width: 420px;
   margin: 0;
   color: var(--ink-2);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.6;
 }
 
@@ -969,7 +969,7 @@ p {
 
 .error-banner-title {
   font-family: var(--font-display);
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 500;
   color: var(--danger);
   margin: 0 0 4px;
@@ -977,7 +977,7 @@ p {
 
 .error-banner-copy {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--ink-2);
 }
 
@@ -1001,14 +1001,14 @@ p {
 
 .boot-title {
   font-family: var(--font-display);
-  font-size: 24px;
+  font-size: 26px;
   font-weight: 500;
   margin: 4px 0 0;
 }
 
 .boot-copy {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--ink-2);
 }
 
@@ -1066,12 +1066,12 @@ p {
 
 @media (max-width: 560px) {
   .brand-word {
-    font-size: 21px;
+    font-size: 22px;
   }
 
   .theme-seg button {
     padding: 6px 10px;
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .profile-btn {
