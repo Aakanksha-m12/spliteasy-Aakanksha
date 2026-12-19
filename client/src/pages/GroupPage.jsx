@@ -296,28 +296,32 @@ export function GroupPage() {
         />
 
         <div className="gp-board">
-          <div className="gp-area-expenses">
-            <section className="panel" aria-label="Expenses">
-              <div className="panel-head">
-                <h2 className="panel-title">Expenses</h2>
-                <span className="panel-note">
-                  {expenses.length ? `${expenseLabel} · ${formatAmount(total)}` : 'nothing yet'}
-                </span>
-              </div>
-              <ExpenseList expenses={expenses} peopleById={peopleById} onDelete={deleteExpense} />
-            </section>
+          <div className="gp-col gp-col-main">
+            <div className="gp-area-expenses">
+              <section className="panel" aria-label="Expenses">
+                <div className="panel-head">
+                  <h2 className="panel-title">Expenses</h2>
+                  <span className="panel-note">
+                    {expenses.length ? `${expenseLabel} · ${formatAmount(total)}` : 'nothing yet'}
+                  </span>
+                </div>
+                <ExpenseList expenses={expenses} peopleById={peopleById} onDelete={deleteExpense} />
+              </section>
+            </div>
+
+            <div className="gp-area-settle" ref={settleRef}>
+              <SettleUp payments={payments} hasExpenses={expenses.length > 0} />
+            </div>
           </div>
 
-          <div className="gp-area-composer">
-            <ExpenseForm people={people} onAdd={addExpense} autoFocus={addFromQuery} />
-          </div>
+          <div className="gp-col gp-col-side">
+            <div className="gp-area-composer">
+              <ExpenseForm people={people} onAdd={addExpense} autoFocus={addFromQuery} />
+            </div>
 
-          <div className="gp-area-settle" ref={settleRef}>
-            <SettleUp payments={payments} hasExpenses={expenses.length > 0} />
-          </div>
-
-          <div className="gp-area-balances">
-            <Balances rows={rows} selfId={selfId} />
+            <div className="gp-area-balances">
+              <Balances rows={rows} selfId={selfId} />
+            </div>
           </div>
         </div>
       </main>

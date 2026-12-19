@@ -19,7 +19,7 @@ export function OverviewStats({ summary }) {
         <span className="stat-lbl">You owe</span>
         <b className="stat-val owe">{formatAmount(youOwe)}</b>
         <p className="stat-note">
-          {oweGroups > 0 ? `across ${oweGroups} ${groupWord(oweGroups)}` : 'nothing pending'}
+          across {oweGroups} {groupWord(oweGroups)}
         </p>
       </div>
 
@@ -27,7 +27,7 @@ export function OverviewStats({ summary }) {
         <span className="stat-lbl">Owed to you</span>
         <b className="stat-val owed">{formatAmount(owedToYou)}</b>
         <p className="stat-note">
-          {owedGroups > 0 ? `across ${owedGroups} ${groupWord(owedGroups)}` : 'nothing pending'}
+          across {owedGroups} {groupWord(owedGroups)}
         </p>
       </div>
 

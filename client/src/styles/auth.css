@@ -19,17 +19,17 @@
   justify-content: space-between;
   gap: 40px;
   padding: clamp(28px, 4vw, 54px);
-  background: #1e4c3a;
+  background: #235240;
   color: #f6f2e7;
   --brand-dot-a: #8fc0a4;
   --brand-dot-b: #d0678f;
 }
 
 :root[data-theme='dark'] .auth-brand {
-  background: #232e28;
-  color: #f4f0e6;
-  --brand-dot-a: #e4c27e;
-  --brand-dot-b: #e78fae;
+  background: #28322d;
+  color: #f1ede3;
+  --brand-dot-a: #e5c88c;
+  --brand-dot-b: #e59bb4;
 }
 
 .auth-brand .brand {
@@ -61,7 +61,7 @@
   min-height: 320px;
   left: 4%;
   bottom: -24%;
-  background: rgba(167, 214, 188, 0.16);
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .auth-orbs::after {
@@ -73,15 +73,15 @@
   min-height: 280px;
   right: -16%;
   bottom: -20%;
-  background: rgba(214, 108, 148, 0.4);
+  background: rgba(154, 208, 178, 0.14);
 }
 
 :root[data-theme='dark'] .auth-orbs::before {
-  background: rgba(228, 194, 126, 0.07);
+  background: rgba(229, 200, 140, 0.05);
 }
 
 :root[data-theme='dark'] .auth-orbs::after {
-  background: rgba(231, 143, 174, 0.2);
+  background: rgba(229, 155, 180, 0.08);
 }
 
 .auth-pitch {
@@ -138,7 +138,7 @@
   position: relative;
   overflow: hidden;
   padding: 22px 22px 26px;
-  background: #1e4c3a;
+  background: #235240;
   color: #f6f2e7;
   --brand-dot-a: #8fc0a4;
   --brand-dot-b: #d0678f;
