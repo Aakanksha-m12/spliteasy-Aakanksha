@@ -67,12 +67,12 @@
 
 :root[data-theme='dark'] {
   /* Dark — lifted green-grey, softened accents so nothing glares */
-  --bg: #232b26;
-  --surface: #2b342f;
-  --surface-2: #323d37;
-  --surface-3: #3b4841;
-  --line: #44534a;
-  --line-strong: #5f7066;
+  --bg: #2a332d;
+  --surface: #343e38;
+  --surface-2: #3c4842;
+  --surface-3: #47554d;
+  --line: #4f5e55;
+  --line-strong: #6a7b70;
   --ink: #f6f2e8;
   --ink-2: #d7dfd7;
   --ink-3: #bcc7bd;
@@ -85,39 +85,39 @@
   --gold-soft: #e5c88c;
 
   --pink: #e59bb4;
-  --pink-bg: #40313a;
+  --pink-bg: #4a3944;
   --pink-soft: #e59bb4;
   --green: #8ed3b1;
-  --green-bg: #30433a;
+  --green-bg: #374c42;
   --orange: #efa98a;
-  --orange-bg: #48382f;
-  --pill-bg: #3a473f;
+  --orange-bg: #524037;
+  --pill-bg: #425047;
   --pill-ink: #d7dfd7;
   --danger: #eda291;
-  --danger-bg: #46312c;
+  --danger-bg: #503a34;
   --focus: #e5c88c;
-  --input-bg: #28322c;
+  --input-bg: #303a34;
   --backdrop: rgba(10, 14, 12, 0.55);
 
-  --shadow: 0 1px 0 rgba(0, 0, 0, 0.12), 0 20px 44px -30px rgba(0, 0, 0, 0.55);
-  --shadow-pop: 0 26px 64px -24px rgba(0, 0, 0, 0.6);
+  --shadow: 0 1px 0 rgba(0, 0, 0, 0.1), 0 20px 44px -30px rgba(0, 0, 0, 0.45);
+  --shadow-pop: 0 26px 64px -24px rgba(0, 0, 0, 0.5);
 
   --brand-dot-a: #e5c88c;
   --brand-dot-b: #e59bb4;
-  --tile-bg: #2f4037;
+  --tile-bg: #37493f;
   --tile-ink: #98d6b4;
 
-  --t1: #34483d;
+  --t1: #3b5045;
   --t1-ink: #a2ddc0;
-  --t2: #4d3b32;
+  --t2: #57453b;
   --t2-ink: #f0b396;
-  --t3: #4a3743;
+  --t3: #543f4d;
   --t3-ink: #eaa5c0;
-  --t4: #3e3a52;
+  --t4: #48445c;
   --t4-ink: #c0b6e8;
-  --t5: #4a422f;
+  --t5: #544c38;
   --t5-ink: #e3cd96;
-  --t6: #33454e;
+  --t6: #3c4e58;
   --t6-ink: #a3cdd9;
 
   color-scheme: dark;
@@ -543,7 +543,7 @@ p {
 
 .field > span,
 .field-label {
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 600;
   letter-spacing: 0.09em;
   text-transform: uppercase;

@@ -14,7 +14,7 @@ import { Toast } from '../components/Toast.jsx';
 import { api } from '../lib/api.js';
 import { toApiExpense, toExpense, toGroup, toPeople } from '../lib/adapters.js';
 import { useAuth } from '../lib/auth.jsx';
-import { buildSettlements, computeBalances, isUniformSplit } from '../lib/balance.js';
+import { buildSettlements, computeBalances } from '../lib/balance.js';
 import { formatAmount } from '../lib/money.js';
 import { findSelfId } from '../lib/overview.js';
 import { useToast } from '../lib/useToast.js';
@@ -79,7 +79,6 @@ export function GroupPage() {
   const people = useMemo(() => toPeople(group?.members ?? []), [group]);
   const selfId = useMemo(() => findSelfId(group?.members ?? [], user), [group, user]);
   const { total, rows } = useMemo(() => computeBalances(people, expenses), [people, expenses]);
-  const allShared = useMemo(() => isUniformSplit(people, expenses), [people, expenses]);
   const payments = useMemo(() => buildSettlements(rows), [rows]);
   const peopleById = useMemo(() => new Map(people.map((person) => [person.id, person])), [people]);
   const peopleByName = useMemo(
@@ -291,7 +290,7 @@ export function GroupPage() {
           expenses={expenses}
           total={total}
           rows={rows}
-          allShared={allShared}
+          payments={payments}
           selfId={selfId}
         />
 
@@ -309,8 +308,8 @@ export function GroupPage() {
               </section>
             </div>
 
-            <div className="gp-area-settle" ref={settleRef}>
-              <SettleUp payments={payments} hasExpenses={expenses.length > 0} />
+            <div className="gp-area-balances">
+              <Balances rows={rows} selfId={selfId} />
             </div>
           </div>
 
@@ -319,8 +318,8 @@ export function GroupPage() {
               <ExpenseForm people={people} onAdd={addExpense} autoFocus={addFromQuery} />
             </div>
 
-            <div className="gp-area-balances">
-              <Balances rows={rows} selfId={selfId} />
+            <div className="gp-area-settle" ref={settleRef}>
+              <SettleUp payments={payments} hasExpenses={expenses.length > 0} />
             </div>
           </div>
         </div>

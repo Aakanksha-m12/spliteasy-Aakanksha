@@ -1,9 +1,9 @@
 import { formatAmount, formatSigned } from '../lib/money.js';
 
-/** Three stat cards on the group page: total spent, each person's share, your balance. */
-export function SummaryCard({ people, expenses, total, rows, allShared, selfId }) {
-  const share = allShared ? (rows[0]?.share ?? 0) : null;
+/** Three stat cards on the group page: total spent, payments needed, your balance. */
+export function SummaryCard({ people, expenses, total, rows, payments, selfId }) {
   const mine = selfId ? rows.find((row) => row.id === selfId) : null;
+  const toClear = payments.reduce((sum, payment) => sum + payment.amount, 0);
 
   return (
     <section className="gp-stats" aria-label="Totals">
@@ -17,13 +17,22 @@ export function SummaryCard({ people, expenses, total, rows, allShared, selfId }
       </div>
 
       <div className="stat">
-        <span className="stat-lbl">Each person pays</span>
-        {share === null ? (
-          <b className="stat-val">Varies</b>
+        <span className="stat-lbl">To settle up</span>
+        {payments.length ? (
+          <>
+            <b className="stat-val">
+              {payments.length} {payments.length === 1 ? 'payment' : 'payments'}
+            </b>
+            <p className="stat-note">{formatAmount(toClear)} in total to clear the group</p>
+          </>
         ) : (
-          <b className="stat-val">{formatAmount(share)}</b>
+          <>
+            <b className="stat-val owed">All square</b>
+            <p className="stat-note">
+              {expenses.length ? 'nobody owes anything' : 'no expenses yet'}
+            </p>
+          </>
         )}
-        <p className="stat-note">{share === null ? 'depends who shared' : 'fair share, per person'}</p>
       </div>
 
       {mine ? (
