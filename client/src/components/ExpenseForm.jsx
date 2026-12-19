@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Avatar } from './Avatar.jsx';
 import { Check } from './Icons.jsx';
-import { MAX_AMOUNT, parseAmount } from '../lib/money.js';
+import { formatAmount, MAX_AMOUNT, parseAmount } from '../lib/money.js';
 
 export function ExpenseForm({ people, onAdd, autoFocus = false }) {
   const [desc, setDesc] = useState('');
@@ -14,6 +14,20 @@ export function ExpenseForm({ people, onAdd, autoFocus = false }) {
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const peopleKey = people.map((person) => person.id).join('|');
+  const paise = parseAmount(amount);
+  let splitPreview = '';
+  if (paise && sharedBy.length) {
+    const count = sharedBy.length;
+    const low = Math.floor(paise / count);
+    const high = Math.ceil(paise / count);
+    if (count === 1) {
+      splitPreview = `${formatAmount(paise)} stays with one person — nobody else is splitting it.`;
+    } else if (low === high) {
+      splitPreview = `${formatAmount(paise)} ÷ ${count} people = ${formatAmount(low)} each`;
+    } else {
+      splitPreview = `${formatAmount(paise)} ÷ ${count} people = ${formatAmount(low)}–${formatAmount(high)} each`;
+    }
+  }
 
   // Coming from the "+" button on the overview: scroll the composer into view and focus it.
   useEffect(() => {
@@ -111,7 +125,6 @@ export function ExpenseForm({ people, onAdd, autoFocus = false }) {
     <section className="panel composer" aria-label="Add an expense" ref={sectionRef}>
       <div className="panel-head">
         <h2 className="panel-title">Add an expense</h2>
-        <span className="panel-note">split in seconds</span>
       </div>
 
       <form onSubmit={submit} noValidate>
@@ -159,7 +172,7 @@ export function ExpenseForm({ people, onAdd, autoFocus = false }) {
         </div>
 
         <div className="field">
-          <span>Who shared it?</span>
+          <span>Who’s splitting it?</span>
           <div className="share-chips">
             {people.map((person) => {
               const on = sharedBy.includes(person.id);
@@ -182,7 +195,15 @@ export function ExpenseForm({ people, onAdd, autoFocus = false }) {
               );
             })}
           </div>
-          <p className="hint">Everyone&apos;s in by default — tap a name to leave them out.</p>
+          <p className="hint">
+            Everyone’s included to start. Tap a name to leave them out — the cost is split evenly among
+            whoever stays selected.
+          </p>
+          {splitPreview ? (
+            <p className="split-preview" aria-live="polite">
+              {splitPreview}
+            </p>
+          ) : null}
         </div>
 
         {error ? (

@@ -1,4 +1,4 @@
-import { formatAmount } from '../lib/money.js';
+import { formatAmount, splitEvenly } from '../lib/money.js';
 import { Trash } from './Icons.jsx';
 
 export function ExpenseList({ expenses, peopleById, onDelete }) {
@@ -15,19 +15,37 @@ export function ExpenseList({ expenses, peopleById, onDelete }) {
     <ul className="xlist">
       {expenses.map((expense) => {
         const payer = peopleById.get(expense.paidBy)?.name ?? 'Someone';
-        const only =
-          expense.sharedBy.length === 1 ? peopleById.get(expense.sharedBy[0])?.name : null;
-        const splitLabel = only ? `just for ${only}` : `split ${expense.sharedBy.length} ways`;
+        const ids = expense.sharedBy.filter((id) => peopleById.has(id));
+        const parts = splitEvenly(expense.amount, ids);
+        const shares = ids.map((id) => ({
+          id,
+          name: peopleById.get(id).name,
+          part: parts.get(id),
+        }));
+        const only = shares.length === 1 ? shares[0].name : null;
 
         return (
           <li className="xrow" key={expense.id}>
             <div className="xrow-main">
-              <span className="xrow-desc">{expense.desc}</span>
-              <span className="xrow-sub">
-                {payer} paid · {splitLabel}
-              </span>
+              <div className="xrow-top">
+                <span className="xrow-desc">{expense.desc}</span>
+                <span className="xrow-amt">{formatAmount(expense.amount)}</span>
+              </div>
+              <p className="xrow-paid">
+                <b>{payer}</b> paid
+                {only ? `, just for ${only}` : `, split evenly between ${shares.length} people:`}
+              </p>
+              {only ? null : (
+                <ul className="xrow-split" aria-label={`Each person's share of ${expense.desc}`}>
+                  {shares.map((share) => (
+                    <li key={share.id}>
+                      <span>{share.name}</span>
+                      <b>{formatAmount(share.part)}</b>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
-            <span className="xrow-amt">{formatAmount(expense.amount)}</span>
             <button
               type="button"
               className="xrow-del"
