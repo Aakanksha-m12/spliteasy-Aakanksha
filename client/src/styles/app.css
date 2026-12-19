@@ -56,12 +56,12 @@
 
 .stat {
   min-width: 0;
-  min-height: 106px;
+  min-height: 112px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 8px;
-  padding: 17px 20px 15px;
+  gap: 10px;
+  padding: 19px 22px 17px;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 18px;
@@ -80,7 +80,7 @@
   display: block;
   font-family: var(--font-display);
   font-weight: 500;
-  font-size: clamp(26px, 2.4vw, 32px);
+  font-size: clamp(24px, 2.2vw, 30px);
   line-height: 1.1;
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
@@ -265,8 +265,8 @@
     'tile people spent pill plus action';
   align-items: center;
   column-gap: 18px;
-  row-gap: 6px;
-  padding: 22px 24px;
+  row-gap: 8px;
+  padding: 24px 24px;
   border-bottom: 1px solid var(--line);
   cursor: pointer;
   transition: background-color 0.15s ease;
@@ -328,7 +328,7 @@
 .grow-name {
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: 22px;
+  font-size: 21px;
   line-height: 1.2;
   letter-spacing: -0.005em;
   color: var(--ink);
@@ -344,7 +344,7 @@
 }
 
 .grow-meta {
-  font-size: 13.5px;
+  font-size: 13px;
   color: var(--ink-2);
 }
 
@@ -389,7 +389,7 @@
 .grow-spent b {
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: 20px;
+  font-size: 19px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   line-height: 1.2;
@@ -572,7 +572,7 @@
   align-items: flex-end;
   gap: 20px;
   flex-wrap: wrap;
-  margin: 8px 0 20px;
+  margin: 8px 0 24px;
 }
 
 .gp-hero-main {
@@ -626,8 +626,8 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
-  margin: 0 0 22px;
+  gap: 9px;
+  margin: 0 0 26px;
 }
 
 .people-label {
@@ -687,21 +687,21 @@
 .gp-stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-  margin-bottom: 26px;
+  gap: 16px;
+  margin-bottom: 30px;
 }
 
 .gp-board {
   display: grid;
   grid-template-columns: minmax(0, 1.9fr) minmax(340px, 1fr);
-  gap: 24px;
+  gap: 26px;
   align-items: start;
 }
 
 .gp-col {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 26px;
   min-width: 0;
 }
 
@@ -716,7 +716,7 @@
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 22px;
-  padding: 26px;
+  padding: 28px;
   min-width: 0;
 }
 
@@ -725,13 +725,13 @@
   justify-content: space-between;
   align-items: baseline;
   gap: 12px;
-  margin-bottom: 14px;
+  margin-bottom: 18px;
 }
 
 .panel-title {
   font-family: var(--font-display);
   font-weight: 500;
-  font-size: 27px;
+  font-size: 25px;
   line-height: 1.15;
   letter-spacing: -0.01em;
   margin: 0;
@@ -753,8 +753,8 @@
 .xrow {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 15px 0;
+  gap: 14px;
+  padding: 18px 0;
   border-bottom: 1px solid var(--line);
 }
 
@@ -764,7 +764,7 @@
 }
 
 .xrow:first-child {
-  padding-top: 4px;
+  padding-top: 2px;
 }
 
 .xrow-main {
@@ -774,7 +774,7 @@
 
 .xrow-desc {
   display: block;
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -784,14 +784,14 @@
 .xrow-sub {
   display: block;
   margin-top: 3px;
-  font-size: 14.5px;
+  font-size: 13.5px;
   color: var(--ink-2);
 }
 
 .xrow-amt {
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: 22px;
+  font-size: 20px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -835,7 +835,7 @@
 .settle-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
 .settle-row {
@@ -843,13 +843,13 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 14px 18px;
+  padding: 15px 18px;
   border-radius: 14px;
   background: var(--surface-2);
 }
 
 .settle-who {
-  font-size: 16px;
+  font-size: 15px;
   color: var(--ink-2);
   min-width: 0;
 }
@@ -862,7 +862,7 @@
 .settle-amt {
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: 22px;
+  font-size: 20px;
   font-variant-numeric: tabular-nums;
   color: var(--green);
   white-space: nowrap;
@@ -878,13 +878,13 @@
 .composer form {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
 }
 
 .row2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  gap: 14px;
 }
 
 .money {
@@ -908,7 +908,7 @@
 .share-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 9px;
 }
 
 .share {
@@ -920,7 +920,7 @@
   border: 1px solid var(--line-strong);
   background: transparent;
   color: var(--ink-2);
-  font-size: 14px;
+  font-size: 13.5px;
   line-height: 1.2;
 }
 
@@ -946,8 +946,8 @@
 }
 
 .hint {
-  margin: 8px 0 0;
-  font-size: 13.5px;
+  margin: 10px 0 0;
+  font-size: 13px;
   color: var(--ink-3);
   line-height: 1.5;
 }
@@ -959,7 +959,7 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 18px;
 }
 
 .b-row {
@@ -969,9 +969,9 @@
 }
 
 .b-row .av {
-  width: 38px;
-  height: 38px;
-  font-size: 14px;
+  width: 36px;
+  height: 36px;
+  font-size: 13.5px;
 }
 
 .b-main {
@@ -979,20 +979,20 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
 }
 
 .b-name {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
   line-height: 1.2;
 }
 
 .b-paid {
-  font-size: 14px;
+  font-size: 13.5px;
   color: var(--ink-2);
 }
 
@@ -1026,7 +1026,7 @@
   text-align: right;
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: 20px;
+  font-size: 19px;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -1034,7 +1034,7 @@
 
 .b-fig small {
   font-family: var(--font-ui);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--ink-3);
   margin-top: 3px;
@@ -1053,8 +1053,8 @@
 }
 
 .b-foot {
-  margin: 16px 0 0;
-  font-size: 13px;
+  margin: 18px 0 0;
+  font-size: 12.5px;
   color: var(--ink-3);
 }
 

@@ -23,7 +23,7 @@ export function SummaryCard({ people, expenses, total, rows, payments, selfId })
             <b className="stat-val">
               {payments.length} {payments.length === 1 ? 'payment' : 'payments'}
             </b>
-            <p className="stat-note">{formatAmount(toClear)} in total to clear the group</p>
+            <p className="stat-note">{formatAmount(toClear)} to settle in total</p>
           </>
         ) : (
           <>
