@@ -2,6 +2,12 @@ import mongoose from 'mongoose';
 
 const expenseSchema = new mongoose.Schema(
   {
+    group: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Group',
+      required: [true, 'Group is required.'],
+      index: true,
+    },
     description: {
       type: String,
       required: [true, 'Description is required.'],
@@ -35,6 +41,6 @@ const expenseSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-expenseSchema.index({ date: -1 });
+expenseSchema.index({ group: 1, date: -1 });
 
 export const Expense = mongoose.model('Expense', expenseSchema);

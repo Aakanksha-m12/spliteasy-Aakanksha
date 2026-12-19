@@ -2,14 +2,16 @@ import { useRef, useState } from 'react';
 import { Avatar } from './Avatar.jsx';
 import { Plus } from './Icons.jsx';
 
-export function GroupBar({ people, maxPeople, onAdd, onRemove }) {
+/**
+ * Read-only member chips + the stretch-goal "add a member" form.
+ * Removing a member isn't part of the API, so there is no × button.
+ */
+export function MemberChips({ people, maxPeople = 6, onAdd }) {
   const [adding, setAdding] = useState(false);
-  const inputRef = useRef(null);
-
-  const atMax = people.length >= maxPeople;
-
   const [name, setName] = useState('');
   const [saving, setSaving] = useState(false);
+  const inputRef = useRef(null);
+  const atMax = people.length >= maxPeople;
 
   function open() {
     setName('');
@@ -23,36 +25,30 @@ export function GroupBar({ people, maxPeople, onAdd, onRemove }) {
   }
 
   async function submit(event) {
-  event.preventDefault();
-  if (saving) return;
+    event.preventDefault();
+    if (saving) return;
 
-  setSaving(true);
-  const ok = await onAdd(name);
-  setSaving(false);
+    const clean = name.replace(/\s+/g, ' ').trim();
+    if (!clean) return;
 
-  if (ok) {
-    setName('');
-    inputRef.current?.focus();
+    setSaving(true);
+    const ok = await onAdd(clean);
+    setSaving(false);
+
+    if (ok) {
+      setName('');
+      inputRef.current?.focus();
+    }
   }
-}
 
   return (
     <div className="groupbar">
-      <span className="people-label">Your group</span>
+      <span className="people-label">Group members</span>
 
       {people.map((person) => (
         <span className="pchip" key={person.id}>
           <Avatar person={person} />
           {person.name}
-          <button
-            type="button"
-            className="x"
-            onClick={() => onRemove(person)}
-            aria-label={`Remove ${person.name}`}
-            title={`Remove ${person.name}`}
-          >
-            &times;
-          </button>
         </span>
       ))}
 
@@ -66,14 +62,12 @@ export function GroupBar({ people, maxPeople, onAdd, onRemove }) {
               if (event.key === 'Escape') close();
             }}
             placeholder="Name"
-            maxLength={18}
-            aria-label="New person's name"
+            maxLength={24}
+            aria-label="New member's name"
           />
-
           <button type="submit" className="mini" disabled={saving}>
-           {saving ? 'Adding…' : 'Add'}
+            {saving ? 'Adding…' : 'Add'}
           </button>
-         
           <button type="button" className="mini ghost" onClick={close}>
             Cancel
           </button>
@@ -87,7 +81,7 @@ export function GroupBar({ people, maxPeople, onAdd, onRemove }) {
           title={atMax ? 'Groups top out at six' : 'Add someone to the group'}
         >
           <Plus />
-          {atMax ? 'Six is the max' : 'Add a friend'}
+          {atMax ? 'Six is the max' : 'Add a member'}
         </button>
       )}
     </div>

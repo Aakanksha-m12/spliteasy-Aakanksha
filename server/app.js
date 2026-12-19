@@ -1,24 +1,45 @@
 import express from 'express';
 import cors from 'cors';
-import { peopleRouter } from './routes/people.js';
-import { expensesRouter } from './routes/expenses.js';
+import helmet from 'helmet';
+import mongoose from 'mongoose';
+import { authRouter } from './routes/auth.js';
+import { groupsRouter } from './routes/groups.js';
+import { groupExpensesRouter } from './routes/groupExpenses.js';
+import { requireAuth } from './middleware/auth.js';
 
 export const app = express();
+
+// Render sits behind one reverse proxy. Trusting one hop lets express-rate-limit
+// see the real client IP instead of the proxy's IP.
+app.set('trust proxy', 1);
 
 const origins = (process.env.CLIENT_ORIGIN ?? 'http://localhost:5173')
   .split(',')
   .map((value) => value.trim())
   .filter(Boolean);
 
+app.use(helmet());
 app.use(cors({ origin: origins }));
-app.use(express.json());
+app.use(express.json({ limit: '100kb' }));
 
-app.get('/api/health', (req, res) => {
-  res.json({ ok: true });
+app.get('/api/health', async (req, res) => {
+  try {
+    if (mongoose.connection.readyState !== 1) throw new Error('Database not connected');
+    await mongoose.connection.db.admin().ping();
+    res.json({ ok: true, db: 'up' });
+  } catch {
+    res.status(503).json({ ok: false, db: 'down' });
+  }
 });
 
-app.use('/api/people', peopleRouter);
-app.use('/api/expenses', expensesRouter);
+// Public: register and login. /api/auth/me protects itself internally.
+app.use('/api/auth', authRouter);
+
+// Protected: everything below needs a valid Bearer token.
+// Mount the nested expense router BEFORE the groups router so
+// /api/groups/:id/expenses is matched first.
+app.use('/api/groups/:id/expenses', requireAuth, groupExpensesRouter);
+app.use('/api/groups', requireAuth, groupsRouter);
 
 app.use((req, res) => {
   res.status(404).json({ error: 'Route not found.' });
@@ -36,7 +57,8 @@ app.use((error, req, res, next) => {
     return res.status(400).json({ error: `Invalid value for ${error.path}.` });
   }
   if (error.code === 11000) {
-    return res.status(400).json({ error: 'That name is already in the group.' });
+    // Never say which field collided — that would leak which emails exist.
+    return res.status(400).json({ error: 'That request could not be completed.' });
   }
 
   console.error(error);

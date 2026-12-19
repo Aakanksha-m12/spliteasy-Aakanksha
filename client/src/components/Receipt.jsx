@@ -9,6 +9,10 @@ export function Receipt({ people, expenses, peopleById, onDelete, total }) {
       <div className="tear" aria-hidden="true" />
 
       <div className="paper">
+        <span className="receipt-stamp" aria-hidden="true">
+          {expenses.length ? 'Tab open' : 'Fresh tab'}
+        </span>
+
         <div className="stub">
           <span className="stub-mark">₹</span>
           <span className="stub-name">SPLITEASY</span>

@@ -9,7 +9,6 @@ const PREFS_KEY = 'spliteasy.prefs.v1';
 const LEGACY_KEY = 'spliteasy.v1';
 
 export const defaultPrefs = {
-  groupName: 'Goa Trip 2026',
   theme: 'light',
   palette: 'trip',
 };
@@ -22,13 +21,10 @@ export function prefersDark() {
   );
 }
 
-function cleanName(value) {
-  return typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, 40) : '';
-}
-
 /**
  * Only preferences live in the browser now.
- * People and expenses come from the API.
+ * Groups, members and expenses all come from the API.
+ * Old saved `groupName` values are simply ignored.
  */
 export function loadPrefs() {
   try {
@@ -38,7 +34,6 @@ export function loadPrefs() {
     if (!data || typeof data !== 'object') return null;
 
     return {
-      groupName: cleanName(data.groupName) || defaultPrefs.groupName,
       theme: data.theme === 'dark' ? 'dark' : 'light',
       palette: PALETTES.some((option) => option.id === data.palette) ? data.palette : 'trip',
     };
@@ -49,7 +44,7 @@ export function loadPrefs() {
 
 export function savePrefs(prefs) {
   try {
-    localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+    localStorage.setItem(PREFS_KEY, JSON.stringify({ theme: prefs.theme, palette: prefs.palette }));
   } catch {
     // Private mode / full storage: the app still works for this session.
   }

@@ -144,3 +144,96 @@ const GLYPHS = {
 export function Glyph({ name = 'receipt', size = 16 }) {
   return <Svg size={size}>{GLYPHS[name] ?? GLYPHS.receipt}</Svg>;
 }
+
+export function Eye({ size = 16 }) {
+  return (
+    <Svg size={size}>
+      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
+      <circle cx="12" cy="12" r="3" />
+    </Svg>
+  );
+}
+
+export function EyeOff({ size = 16 }) {
+  return (
+    <Svg size={size}>
+      <path d="M4 4l16 16" />
+      <path d="M9.9 5.8A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a16.6 16.6 0 0 1-3.2 4" />
+      <path d="M6.2 7.5A16.4 16.4 0 0 0 2.5 12S6 18.5 12 18.5c1.2 0 2.3-.2 3.3-.6" />
+      <path d="M10 10a2.9 2.9 0 0 0 4 4" />
+    </Svg>
+  );
+}
+
+export function LogOut({ size = 15 }) {
+  return (
+    <Svg size={size}>
+      <path d="M10 4H5v16h5" />
+      <path d="M14 8l4 4-4 4" />
+      <path d="M18 12H9" />
+    </Svg>
+  );
+}
+
+export function ArrowRight({ size = 15 }) {
+  return (
+    <Svg size={size} strokeWidth={2}>
+      <path d="M5 12h14" />
+      <path d="M13 6l6 6-6 6" />
+    </Svg>
+  );
+}
+
+export function ArrowLeft({ size = 15 }) {
+  return (
+    <Svg size={size} strokeWidth={2}>
+      <path d="M19 12H5" />
+      <path d="M11 6l-6 6 6 6" />
+    </Svg>
+  );
+}
+export function ShieldCheck({ size = 16 }) {
+  return (
+    <Svg size={size}>
+      <path d="M12 3 5 6v5.5c0 4.3 2.9 7.6 7 9.5 4.1-1.9 7-5.2 7-9.5V6l-7-3Z" />
+      <path d="M9 12l2.2 2.2L15.5 10" />
+    </Svg>
+  );
+}
+
+export function Users({ size = 16 }) {
+  return (
+    <Svg size={size}>
+      <circle cx="9" cy="8.5" r="3.2" />
+      <path d="M3.5 20c.4-3.2 2.7-5 5.5-5s5.1 1.8 5.5 5" />
+      <path d="M15.5 5.8a3 3 0 0 1 0 5.6" />
+      <path d="M17 15.2c1.9.6 3.2 2.3 3.5 4.8" />
+    </Svg>
+  );
+}
+
+export function Zap({ size = 16 }) {
+  return (
+    <Svg size={size}>
+      <path d="M13 3 5 13.5h5L10 21l8-10.5h-5L13 3Z" />
+    </Svg>
+  );
+}
+
+export function User({ size = 15 }) {
+  return (
+    <Svg size={size}>
+      <circle cx="12" cy="8" r="3.6" />
+      <path d="M4.5 20c.5-3.6 3.4-5.6 7.5-5.6s7 2 7.5 5.6" />
+    </Svg>
+  );
+}
+
+export function Mail({ size = 15 }) {
+  return (
+    <Svg size={size}>
+      <rect x="3" y="5.5" width="18" height="13" rx="2.5" />
+      <path d="m4 7.5 8 5.8 8-5.8" />
+    </Svg>
+  );
+}
