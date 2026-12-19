@@ -1,5 +1,5 @@
 /**
- * The UI (balance.js, Receipt, ExpenseForm…) identifies people by an `id`.
+ * The UI (balance.js, ExpenseForm, overview.js…) identifies people by an `id`.
  * Inside a group, people are just names, so we use the lowercased name as the id.
  * Members are unique case-insensitively on the server, so ids never collide.
  */

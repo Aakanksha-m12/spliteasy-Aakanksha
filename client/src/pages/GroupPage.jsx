@@ -1,34 +1,43 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AppHeader } from '../components/AppHeader.jsx';
 import { Balances } from '../components/Balances.jsx';
+import { ConfirmDialog } from '../components/ConfirmDialog.jsx';
 import { ExpenseForm } from '../components/ExpenseForm.jsx';
-import { Footer } from '../components/Footer.jsx';
-import { ArrowLeft } from '../components/Icons.jsx';
+import { ExpenseList } from '../components/ExpenseList.jsx';
+import { GroupIcon } from '../components/GroupIcon.jsx';
+import { ArrowLeft, Trash } from '../components/Icons.jsx';
 import { MemberChips } from '../components/MemberChips.jsx';
-import { Mascot } from '../components/Mascot.jsx';
-import { Receipt } from '../components/Receipt.jsx';
 import { SettleUp } from '../components/SettleUp.jsx';
 import { SummaryCard } from '../components/SummaryCard.jsx';
 import { Toast } from '../components/Toast.jsx';
 import { api } from '../lib/api.js';
 import { toApiExpense, toExpense, toGroup, toPeople } from '../lib/adapters.js';
+import { useAuth } from '../lib/auth.jsx';
 import { buildSettlements, computeBalances, isUniformSplit } from '../lib/balance.js';
 import { formatAmount } from '../lib/money.js';
-import { usePrefs } from '../lib/prefs.jsx';
+import { findSelfId } from '../lib/overview.js';
 import { useToast } from '../lib/useToast.js';
 
 const MAX_MEMBERS = 6;
 
 export function GroupPage() {
   const { groupId } = useParams();
-  const { palette, setPalette } = usePrefs();
+  const [searchParams] = useSearchParams();
+  const { user } = useAuth();
   const { toast, notify, handleUndo } = useToast();
+  const navigate = useNavigate();
 
   const [group, setGroup] = useState(null);
   const [expenses, setExpenses] = useState([]);
   const [status, setStatus] = useState('loading'); // loading | ready | error | missing
   const [loadError, setLoadError] = useState('');
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const settleRef = useRef(null);
+
+  const addFromQuery = searchParams.get('add') === '1';
+  const settleFromQuery = searchParams.get('settle') === '1';
 
   const load = useCallback(async () => {
     setStatus('loading');
@@ -68,6 +77,7 @@ export function GroupPage() {
   }, [load]);
 
   const people = useMemo(() => toPeople(group?.members ?? []), [group]);
+  const selfId = useMemo(() => findSelfId(group?.members ?? [], user), [group, user]);
   const { total, rows } = useMemo(() => computeBalances(people, expenses), [people, expenses]);
   const allShared = useMemo(() => isUniformSplit(people, expenses), [people, expenses]);
   const payments = useMemo(() => buildSettlements(rows), [rows]);
@@ -80,6 +90,15 @@ export function GroupPage() {
   useEffect(() => {
     document.title = group ? `${group.name} · SplitEasy` : 'SplitEasy';
   }, [group]);
+
+  // "Settle up" from a row on the overview: bring the payment plan into view.
+  useEffect(() => {
+    if (status !== 'ready' || !settleFromQuery) return undefined;
+    const timer = setTimeout(() => {
+      settleRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 150);
+    return () => clearTimeout(timer);
+  }, [status, settleFromQuery, expenses.length]);
 
   async function addMember(raw) {
     if (!group) return false;
@@ -125,17 +144,75 @@ export function GroupPage() {
     });
   }
 
+  const closeConfirm = useCallback(() => {
+    if (!deleting) setConfirmOpen(false);
+  }, [deleting]);
+
+  async function deleteGroup() {
+    if (!group || deleting) return;
+    setDeleting(true);
+    try {
+      await api.groups.remove(group.id);
+      navigate('/groups', { replace: true });
+    } catch (error) {
+      if (error.status === 404) {
+        navigate('/groups', { replace: true });
+        return;
+      }
+      setDeleting(false);
+      setConfirmOpen(false);
+      notify(error.message);
+    }
+  }
+
   if (status === 'loading') {
     return (
       <div className="app">
         <AppHeader />
-        <main>
-          <div className="state-card">
-            <p className="state-title">Opening the tab…</p>
-            <p className="state-copy">Fetching this group’s expenses from the server.</p>
+        <main className="page">
+          <span className="sr-only" role="status">
+            Loading this group…
+          </span>
+          <div aria-hidden="true">
+            <span className="skel" style={{ width: 130, height: 13, marginBottom: 18 }} />
+            <div className="gp-hero">
+              <div className="gp-hero-main">
+                <div className="gp-hero-title-row">
+                  <span className="skel" style={{ width: 52, height: 52, borderRadius: 15, flex: 'none' }} />
+                  <span className="skel" style={{ width: 'min(340px, 60vw)', height: 42 }} />
+                </div>
+              </div>
+            </div>
+            <div className="gp-stats">
+              {[0, 1, 2].map((card) => (
+                <div className="stat" key={card}>
+                  <span className="skel" style={{ width: '55%', height: 10, marginBottom: 12 }} />
+                  <span className="skel" style={{ width: '70%', height: 26 }} />
+                </div>
+              ))}
+            </div>
+            <div className="gp-board">
+              <div className="panel gp-area-expenses">
+                <span className="skel" style={{ width: 120, height: 20, marginBottom: 20 }} />
+                {[0, 1, 2].map((row) => (
+                  <div className="xrow" key={row}>
+                    <div className="xrow-main">
+                      <span className="skel" style={{ width: '45%', height: 14, marginBottom: 8 }} />
+                      <span className="skel" style={{ width: '60%', height: 10 }} />
+                    </div>
+                    <span className="skel" style={{ width: 64, height: 18 }} />
+                  </div>
+                ))}
+              </div>
+              <div className="panel gp-area-composer">
+                <span className="skel" style={{ width: 140, height: 20, marginBottom: 20 }} />
+                <span className="skel" style={{ display: 'block', width: '100%', height: 48, marginBottom: 14 }} />
+                <span className="skel" style={{ display: 'block', width: '100%', height: 48, marginBottom: 14 }} />
+                <span className="skel" style={{ display: 'block', width: '100%', height: 48 }} />
+              </div>
+            </div>
           </div>
         </main>
-        <Footer palette={palette} onPalette={setPalette} />
       </div>
     );
   }
@@ -144,16 +221,18 @@ export function GroupPage() {
     return (
       <div className="app">
         <AppHeader />
-        <main>
-          <div className="state-card">
-            <p className="state-title">Group not found</p>
-            <p className="state-copy">This group doesn’t exist, or it belongs to another account.</p>
-            <Link to="/groups" className="btn-primary state-link">
-              Back to your groups
+        <main className="page">
+          <div className="state-panel">
+            <span className="ov-eyebrow">Not found</span>
+            <h1 className="state-title">We couldn&apos;t find that group.</h1>
+            <p className="state-copy">
+              It may have been deleted, or it belongs to another account.
+            </p>
+            <Link to="/groups" className="btn btn-primary">
+              <ArrowLeft size={14} /> Back to your groups
             </Link>
           </div>
         </main>
-        <Footer palette={palette} onPalette={setPalette} />
       </div>
     );
   }
@@ -162,16 +241,17 @@ export function GroupPage() {
     return (
       <div className="app">
         <AppHeader />
-        <main>
-          <div className="state-card">
-            <p className="state-title">Can’t reach the server</p>
-            <p className="state-copy">{loadError}</p>
-            <button type="button" className="btn-primary" onClick={load}>
+        <main className="page">
+          <div className="error-banner" role="alert">
+            <div>
+              <p className="error-banner-title">Couldn&apos;t load this group</p>
+              <p className="error-banner-copy">{loadError}</p>
+            </div>
+            <button type="button" className="btn btn-primary btn-sm" onClick={load}>
               Try again
             </button>
           </div>
         </main>
-        <Footer palette={palette} onPalette={setPalette} />
       </div>
     );
   }
@@ -182,58 +262,80 @@ export function GroupPage() {
     <div className="app">
       <AppHeader />
 
-      <div className="hero">
+      <main className="page">
         <Link to="/groups" className="back-link">
           <ArrowLeft size={13} /> All groups
         </Link>
-        <h1 className="group-name group-title">{group.name}</h1>
-        <p className="hero-meta">
-          {`${people.length} friends · ${expenses.length ? expenseLabel : 'no expenses yet'}${
-            expenses.length ? ` · ${formatAmount(total)} spent` : ''
-          }`}
-        </p>
-      </div>
 
-      <MemberChips people={people} maxPeople={MAX_MEMBERS} onAdd={addMember} />
+        <header className="gp-hero">
+          <div className="gp-hero-main">
+            <p className="ov-eyebrow">Group</p>
+            <div className="gp-hero-title-row">
+              <GroupIcon name={group.name} className="gp-tile" />
+              <h1 className="gp-title">{group.name}</h1>
+            </div>
+          </div>
+          <button
+            type="button"
+            className="btn btn-outline gp-delete"
+            onClick={() => setConfirmOpen(true)}
+          >
+            <Trash size={15} /> Delete group
+          </button>
+        </header>
 
-      <main>
+        <MemberChips people={people} maxPeople={MAX_MEMBERS} onAdd={addMember} selfId={selfId} />
+
         <SummaryCard
           people={people}
           expenses={expenses}
           total={total}
           rows={rows}
           allShared={allShared}
+          selfId={selfId}
         />
 
-        <div className="board">
-          <div className="board-main">
-            <Receipt
-              people={people}
-              expenses={expenses}
-              peopleById={peopleById}
-              onDelete={deleteExpense}
-              total={total}
-            />
-
-            <div className="settle-wrap">
-              <SettleUp payments={payments} hasExpenses={expenses.length > 0} />
-            </div>
+        <div className="gp-board">
+          <div className="gp-area-expenses">
+            <section className="panel" aria-label="Expenses">
+              <div className="panel-head">
+                <h2 className="panel-title">Expenses</h2>
+                <span className="panel-note">
+                  {expenses.length ? `${expenseLabel} · ${formatAmount(total)}` : 'nothing yet'}
+                </span>
+              </div>
+              <ExpenseList expenses={expenses} peopleById={peopleById} onDelete={deleteExpense} />
+            </section>
           </div>
 
-          <div className="board-side">
-            <div className="form-wrap">
-              <ExpenseForm people={people} onAdd={addExpense} />
-            </div>
+          <div className="gp-area-composer">
+            <ExpenseForm people={people} onAdd={addExpense} autoFocus={addFromQuery} />
+          </div>
 
-            <div className="balances-wrap">
-              <Balances rows={rows} />
-            </div>
+          <div className="gp-area-settle" ref={settleRef}>
+            <SettleUp payments={payments} hasExpenses={expenses.length > 0} />
+          </div>
+
+          <div className="gp-area-balances">
+            <Balances rows={rows} selfId={selfId} />
           </div>
         </div>
       </main>
 
-      <Footer palette={palette} onPalette={setPalette} />
-      <Mascot variant="bird" />
+      <ConfirmDialog
+        open={confirmOpen}
+        title={`Delete “${group.name}”?`}
+        copy={
+          expenses.length
+            ? `This also removes ${expenses.length} ${expenses.length === 1 ? 'expense' : 'expenses'}. This cannot be undone.`
+            : 'This removes the group for you. This cannot be undone.'
+        }
+        confirmLabel="Delete group"
+        busy={deleting}
+        onCancel={closeConfirm}
+        onConfirm={deleteGroup}
+      />
+
       <Toast toast={toast} onUndo={handleUndo} />
     </div>
   );

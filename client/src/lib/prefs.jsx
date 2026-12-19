@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { PALETTES, defaultPrefs, loadPrefs, prefersDark, savePrefs } from './storage.js';
+import { defaultPrefs, loadPrefs, prefersDark, savePrefs } from './storage.js';
 
 const PrefsContext = createContext(null);
 
@@ -11,19 +11,16 @@ function firstPrefs() {
 
 export function PrefsProvider({ children }) {
   const [prefs, setPrefs] = useState(firstPrefs);
-  const { theme, palette } = prefs;
+  const { theme } = prefs;
 
-  // Paint the chosen theme + palette on <html> so every CSS variable follows.
+  // Paint the chosen theme on <html> so every CSS variable follows.
   useEffect(() => {
     const root = document.documentElement;
     root.dataset.theme = theme;
-    root.dataset.palette = palette;
 
     const meta = document.querySelector('meta[name="theme-color"]');
-    const stock = PALETTES.find((option) => option.id === palette);
-    const stage = theme === 'dark' ? (stock?.dark ?? '#121A16') : (stock?.stage ?? '#C3D8CC');
-    if (meta) meta.setAttribute('content', stage);
-  }, [theme, palette]);
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#1A211D' : '#F4EFE4');
+  }, [theme]);
 
   useEffect(() => {
     savePrefs(prefs);
@@ -32,12 +29,10 @@ export function PrefsProvider({ children }) {
   const value = useMemo(
     () => ({
       theme,
-      palette,
-      toggleTheme: () =>
-        setPrefs((current) => ({ ...current, theme: current.theme === 'dark' ? 'light' : 'dark' })),
-      setPalette: (next) => setPrefs((current) => ({ ...current, palette: next })),
+      setTheme: (next) => setPrefs({ theme: next === 'dark' ? 'dark' : 'light' }),
+      toggleTheme: () => setPrefs((current) => ({ theme: current.theme === 'dark' ? 'light' : 'dark' })),
     }),
-    [theme, palette],
+    [theme],
   );
 
   return <PrefsContext.Provider value={value}>{children}</PrefsContext.Provider>;

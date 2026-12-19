@@ -1,40 +1,97 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AppHeader } from '../components/AppHeader.jsx';
-import { CreateGroupForm } from '../components/CreateGroupForm.jsx';
-import { Footer } from '../components/Footer.jsx';
-import { GroupCard } from '../components/GroupCard.jsx';
-import { Mascot } from '../components/Mascot.jsx';
-import { Plus } from '../components/Icons.jsx';
+import { GroupRow } from '../components/GroupRow.jsx';
+import { Plus, Search, X } from '../components/Icons.jsx';
+import { NewGroupModal } from '../components/NewGroupModal.jsx';
+import { OverviewStats } from '../components/OverviewStats.jsx';
 import { Toast } from '../components/Toast.jsx';
 import { api } from '../lib/api.js';
 import { toGroup } from '../lib/adapters.js';
-import { formatAmount } from '../lib/money.js';
-import { usePrefs } from '../lib/prefs.jsx';
+import { useAuth } from '../lib/auth.jsx';
+import { selfNameForGroup, summariseGroups, yourBalanceIn } from '../lib/overview.js';
 import { useToast } from '../lib/useToast.js';
 
+const FILTERS = [
+  { id: 'all', label: 'All' },
+  { id: 'unsettled', label: 'Unsettled' },
+  { id: 'settled', label: 'Settled' },
+];
+
+const SORTS = [
+  { id: 'recent', label: 'Recently added' },
+  { id: 'name', label: 'Name A–Z' },
+  { id: 'spent', label: 'Most spent' },
+];
+
+/** A group is "unsettled" for you when your balance is a non-zero number. */
+function isUnsettled(group) {
+  return typeof group.myBalance === 'number' && group.myBalance !== 0;
+}
+
+function matchesQuery(group, query) {
+  if (!query) return true;
+  const haystack = [group.name, ...group.members].join(' ').toLowerCase();
+  return haystack.includes(query);
+}
+
+function sortGroups(groups, sort) {
+  const list = [...groups];
+  if (sort === 'name') {
+    return list.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+  }
+  if (sort === 'spent') {
+    return list.sort((a, b) => b.totalPaise - a.totalPaise || b.createdAt - a.createdAt);
+  }
+  return list.sort((a, b) => b.createdAt - a.createdAt);
+}
+
 export function GroupsPage() {
-  const { palette, setPalette } = usePrefs();
-  const { toast, notify, handleUndo } = useToast();
+  const { user } = useAuth();
+  const { toast, handleUndo } = useToast();
   const navigate = useNavigate();
 
   const [groups, setGroups] = useState([]);
   const [status, setStatus] = useState('loading'); // loading | ready | error
   const [loadError, setLoadError] = useState('');
 
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState('all');
+  const [sort, setSort] = useState('recent');
+  const [modalOpen, setModalOpen] = useState(false);
+
+  const selfName = useMemo(() => selfNameForGroup(user), [user]);
+
   const load = useCallback(async () => {
     setStatus('loading');
     setLoadError('');
     try {
       const docs = await api.groups.list();
-      setGroups(docs.map(toGroup));
+      const base = docs.map(toGroup);
+
+      // No aggregate route on the API, so read each group's expenses in parallel
+      // and work out "your balance" on the client.
+      const withBalances = await Promise.all(
+        base.map(async (group) => {
+          try {
+            const expenseDocs = await api.groups.expenses.list(group.id);
+            return { ...group, myBalance: yourBalanceIn(group, expenseDocs, user) };
+          } catch (error) {
+            if (error.status === 401) throw error;
+            // Couldn't read this group's expenses: keep the row but don't guess a balance.
+            return { ...group, myBalance: undefined };
+          }
+        }),
+      );
+
+      setGroups(withBalances);
       setStatus('ready');
     } catch (error) {
       if (error.status === 401) return; // AuthProvider is already redirecting to /login
       setLoadError(error.message);
       setStatus('error');
     }
-  }, []);
+  }, [user]);
 
   useEffect(() => {
     load();
@@ -44,161 +101,217 @@ export function GroupsPage() {
     document.title = 'Your groups · SplitEasy';
   }, []);
 
-  const spentPaise = useMemo(
-    () => groups.reduce((sum, group) => sum + group.totalPaise, 0),
-    [groups],
+  const openModal = useCallback(() => setModalOpen(true), []);
+  const closeModal = useCallback(() => setModalOpen(false), []);
+
+  const createGroup = useCallback(
+    async (payload) => {
+      try {
+        const doc = await api.groups.create(payload);
+        const group = {
+          ...toGroup({ ...doc, expenseCount: 0, total: 0 }),
+          myBalance: 0, // you were added as the first member, nothing spent yet
+        };
+        setGroups((current) => [group, ...current]);
+        setModalOpen(false);
+        navigate(`/groups/${group.id}`);
+        return { ok: true };
+      } catch (error) {
+        return { ok: false, error: error.message };
+      }
+    },
+    [navigate],
   );
 
-  const friendCount = useMemo(
-    () => groups.reduce((sum, group) => sum + group.members.length, 0),
-    [groups],
-  );
+  const summary = useMemo(() => summariseGroups(groups), [groups]);
 
-  async function createGroup(payload) {
-    try {
-      const doc = await api.groups.create(payload);
-      const group = toGroup({ ...doc, expenseCount: 0, total: 0 });
-      setGroups((current) => [group, ...current]);
-      navigate(`/groups/${group.id}`);
+  const visibleGroups = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    const filtered = groups.filter((group) => {
+      if (!matchesQuery(group, needle)) return false;
+      if (filter === 'unsettled') return isUnsettled(group);
+      if (filter === 'settled') return !isUnsettled(group);
       return true;
-    } catch (error) {
-      notify(error.message);
-      return false;
-    }
+    });
+    return sortGroups(filtered, sort);
+  }, [groups, query, filter, sort]);
+
+  const hasGroups = groups.length > 0;
+  const isSearching = query.trim().length > 0 || filter !== 'all';
+
+  function clearSearch() {
+    setQuery('');
+    setFilter('all');
   }
 
-  async function deleteGroup(group) {
-    const count = group.expenseCount;
-    const question =
-      count > 0
-        ? `Delete “${group.name}” and its ${count} expense${count === 1 ? '' : 's'}? This cannot be undone.`
-        : `Delete “${group.name}”?`;
-    if (!window.confirm(question)) return;
+  let stateContent = null;
 
-    try {
-      const result = await api.groups.remove(group.id);
-      setGroups((current) => current.filter((item) => item.id !== group.id));
-      notify(
-        result.deletedExpenses
-          ? `Deleted “${group.name}” and ${result.deletedExpenses} expense${result.deletedExpenses === 1 ? '' : 's'}.`
-          : `Deleted “${group.name}”.`,
-      );
-    } catch (error) {
-      if (error.status === 404) {
-        setGroups((current) => current.filter((item) => item.id !== group.id));
-        notify('That group was already gone.');
-        return;
-      }
-      notify(error.message);
-    }
+  if (status === 'loading') {
+    stateContent = (
+      <>
+        <span className="sr-only" role="status">
+          Loading your groups…
+        </span>
+        <div aria-hidden="true">
+          {[0, 1, 2].map((row) => (
+            <div className="grow-skel" key={row}>
+              <span className="skel sk-tile" />
+              <div className="sk-lines">
+                <span className="skel sk-l1" />
+                <span className="skel sk-l2" />
+              </div>
+              <div className="sk-right">
+                <span className="skel sk-pill" />
+                <span className="skel sk-btn" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </>
+    );
+  } else if (status === 'error') {
+    stateContent = (
+      <div className="ledger-pad">
+        <div className="error-banner" role="alert">
+          <div>
+            <p className="error-banner-title">Couldn&apos;t load your groups</p>
+            <p className="error-banner-copy">{loadError}</p>
+          </div>
+          <button type="button" className="btn btn-primary btn-sm" onClick={load}>
+            Try again
+          </button>
+        </div>
+      </div>
+    );
+  } else if (!hasGroups) {
+    stateContent = (
+      <div className="lstate">
+        <div className="empty-art" aria-hidden="true">
+          <i />
+          <i />
+        </div>
+        <h2>No groups yet.</h2>
+        <p>
+          Name a group, add the people you split with, and SplitEasy keeps track of who paid
+          what and who owes whom.
+        </p>
+        <button type="button" className="btn btn-primary" onClick={openModal}>
+          <Plus size={15} /> New group
+        </button>
+      </div>
+    );
+  } else if (visibleGroups.length === 0) {
+    const noSearchMatch = query.trim().length > 0;
+    stateContent = (
+      <div className="lstate">
+        <h2>{noSearchMatch ? 'No groups match that search.' : 'Nothing here right now.'}</h2>
+        <p>
+          {noSearchMatch
+            ? `Nothing called “${query.trim()}” in this view. Try another name or clear the search.`
+            : filter === 'unsettled'
+              ? 'Every group you are part of is settled up. Nothing pending.'
+              : 'No settled groups yet. Once balances reach zero they will show up here.'}
+        </p>
+        <button type="button" className="btn btn-outline" onClick={clearSearch}>
+          <X size={14} /> Clear search &amp; filters
+        </button>
+      </div>
+    );
+  } else {
+    stateContent = (
+      <ul className="glist">
+        {visibleGroups.map((group) => (
+          <GroupRow group={group} key={group.id} />
+        ))}
+      </ul>
+    );
   }
 
   return (
     <div className="app">
       <AppHeader />
 
-      <div className="hero groups-hero">
-        <div className="groups-hero-copy">
-          <p className="groups-kicker">Your table</p>
-          <h1 className="groups-title">
-            Your <em>groups</em>
-          </h1>
-          <p className="hero-meta">
-            {status === 'loading'
-              ? 'Opening the tab…'
-              : status === 'error'
-                ? 'Server offline'
-                : groups.length
-                  ? `${groups.length} group${groups.length === 1 ? '' : 's'} · ${formatAmount(spentPaise)} tracked`
-                  : 'No groups yet — open your first tab.'}
-          </p>
-        </div>
-
-        {status === 'ready' && groups.length > 0 ? (
-          <div className="groups-stats" aria-label="At a glance">
-            <div className="stat-ticket">
-              <span>Groups</span>
-              <b>{groups.length}</b>
-            </div>
-            <div className="stat-ticket">
-              <span>Friends</span>
-              <b>{friendCount}</b>
-            </div>
-            <div className="stat-ticket stat-wide">
-              <span>Tracked</span>
-              <b>{formatAmount(spentPaise)}</b>
-            </div>
+      <main className="page">
+        <header className="ov-hero">
+          <div className="ov-hero-copy">
+            <p className="ov-eyebrow">Overview</p>
+            <h1 className="ov-title">
+              Your <em>groups</em>
+            </h1>
           </div>
-        ) : null}
-      </div>
 
-      <main className="groups-layout">
-        <section className="groups-list" aria-label="Your groups" aria-busy={status === 'loading'}>
-          {status === 'loading' ? (
-            <>
-              <span className="sr-only" role="status">
-                Loading your groups…
-              </span>
-              <div className="group-skeletons" aria-hidden="true">
-                {[0, 1, 2].map((i) => (
-                  <div className="group-skeleton" key={i} style={{ '--i': i }}>
-                    <span />
-                    <span />
-                    <span />
-                  </div>
-                ))}
-              </div>
-            </>
-          ) : status === 'error' ? (
-            <div className="state-card">
-              <p className="state-title">Can’t reach the server</p>
-              <p className="state-copy">{loadError}</p>
-              <button type="button" className="btn-primary" onClick={load}>
-                Try again
-              </button>
-            </div>
-          ) : groups.length === 0 ? (
-            <div className="groups-empty">
-              <div className="empty-art" aria-hidden="true">
-                <span className="empty-slip s1" />
-                <span className="empty-slip s2" />
-                <span className="empty-coin">₹</span>
-              </div>
-              <p className="empty-hand">Nothing on the table yet.</p>
-              <p className="empty-copy">
-                Name the group, add your friends, and SplitEasy keeps the tab — who
-                paid, who owes, and who&apos;s already square.
-              </p>
-            </div>
+          {status === 'ready' ? (
+            <OverviewStats summary={summary} />
           ) : (
-            <ul className="group-grid">
-              {groups.map((group, index) => (
-                <li key={group.id} style={{ '--i': index }}>
-                  <GroupCard group={group} onDelete={() => deleteGroup(group)} />
-                </li>
-              ))}
-              <li className="group-add-li" style={{ '--i': groups.length }}>
-                <div className="group-add-tile">
-                  <span className="group-add-plus" aria-hidden="true">
-                    <Plus size={18} />
-                  </span>
-                  <span className="group-add-text">
-                    <b>More tabs welcome</b>
-                    <span>Trips, flatmates, dinner clubs — add as many as you like.</span>
-                  </span>
+            <div className="ov-stats" aria-hidden="true">
+              {[0, 1, 2].map((card) => (
+                <div className="stat" key={card}>
+                  <span className="skel" style={{ width: '55%', height: 10, marginBottom: 12 }} />
+                  <span className="skel" style={{ width: '70%', height: 26 }} />
                 </div>
-              </li>
-            </ul>
+              ))}
+            </div>
           )}
-        </section>
+        </header>
 
-        <aside className="groups-side">
-          <CreateGroupForm onCreate={createGroup} />
-        </aside>
+        <section className="ledger" aria-label="Your groups" aria-busy={status === 'loading'}>
+          <div className="toolbar">
+            <label className="search">
+              <span className="sr-only">Search groups</span>
+              <Search size={16} />
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search groups or people…"
+              />
+            </label>
+
+            <div className="toolbar-chips" role="group" aria-label="Filter groups">
+              {FILTERS.map((item) => (
+                <button
+                  type="button"
+                  key={item.id}
+                  className="seg-chip"
+                  aria-pressed={filter === item.id}
+                  onClick={() => setFilter(item.id)}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+
+            <label className="sort-wrap">
+              <span className="sr-only">Sort groups</span>
+              <select value={sort} onChange={(event) => setSort(event.target.value)}>
+                {SORTS.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <button type="button" className="btn btn-primary toolbar-new" onClick={openModal}>
+              <Plus size={15} /> New group
+            </button>
+          </div>
+
+          {stateContent}
+        </section>
       </main>
 
-      <Footer palette={palette} onPalette={setPalette} />
-      <Mascot variant="waiter" />
+      <button type="button" className="fab" onClick={openModal} aria-label="New group">
+        <Plus size={16} /> New group
+      </button>
+
+      <NewGroupModal
+        open={modalOpen}
+        onClose={closeModal}
+        onCreate={createGroup}
+        selfName={selfName}
+      />
+
       <Toast toast={toast} onUndo={handleUndo} />
     </div>
   );

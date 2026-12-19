@@ -237,3 +237,77 @@ export function Mail({ size = 15 }) {
     </Svg>
   );
 }
+
+export function Search({ size = 16 }) {
+  return (
+    <Svg size={size}>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="m16 16 4.5 4.5" />
+    </Svg>
+  );
+}
+
+export function X({ size = 16 }) {
+  return (
+    <Svg size={size} strokeWidth="2">
+      <path d="M6 6l12 12M18 6 6 18" />
+    </Svg>
+  );
+}
+
+export function ChevronDown({ size = 12 }) {
+  return (
+    <Svg size={size} strokeWidth="2">
+      <path d="m6 9 6 6 6-6" />
+    </Svg>
+  );
+}
+
+export function Plane({ size = 18 }) {
+  return (
+    <Svg size={size}>
+      <path d="M21 3 3 10.5l7 2.5 2.5 7L21 3Z" />
+      <path d="m10 13 4.5-4.5" />
+    </Svg>
+  );
+}
+
+export function Home({ size = 18 }) {
+  return (
+    <Svg size={size}>
+      <path d="M4 11.5 12 4l8 7.5" />
+      <path d="M6 10v9.5h12V10" />
+      <path d="M10 19.5v-5h4v5" />
+    </Svg>
+  );
+}
+
+export function Briefcase({ size = 18 }) {
+  return (
+    <Svg size={size}>
+      <rect x="3.5" y="7.5" width="17" height="12" rx="2.2" />
+      <path d="M9 7.5V6a1.8 1.8 0 0 1 1.8-1.8h2.4A1.8 1.8 0 0 1 15 6v1.5" />
+      <path d="M3.5 12.5h17" />
+    </Svg>
+  );
+}
+
+export function Mountain({ size = 18 }) {
+  return (
+    <Svg size={size}>
+      <path d="m3 19 6-11 4 7 2.5-4L21 19H3Z" />
+      <path d="m7.5 11 1.5 2 1.5-2" />
+    </Svg>
+  );
+}
+
+export function Gift({ size = 18 }) {
+  return (
+    <Svg size={size}>
+      <rect x="4" y="8.5" width="16" height="4" rx="1" />
+      <path d="M5.5 12.5V19a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-6.5" />
+      <path d="M12 8.5V20" />
+      <path d="M12 8.5C10.5 5.5 7 5 7 7.2c0 1.3 2.5 1.3 5 1.3Zm0 0c1.5-3 5-3.5 5-1.3 0 1.3-2.5 1.3-5 1.3Z" />
+    </Svg>
+  );
+}

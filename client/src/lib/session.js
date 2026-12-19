@@ -1,12 +1,15 @@
 /**
- * The logged-in session lives in localStorage so a refresh keeps you signed in.
+ * The logged-in session lives in browser storage.
  * Shape: { token: "<jwt>", user: { id, name, email } }
+ *
+ * "Keep me logged in" → localStorage (survives closing the browser).
+ * Unchecked            → sessionStorage (cleared when the tab closes).
  */
 const SESSION_KEY = 'spliteasy.auth.v1';
 
-export function loadSession() {
+function read(storage) {
   try {
-    const data = JSON.parse(localStorage.getItem(SESSION_KEY) ?? 'null');
+    const data = JSON.parse(storage.getItem(SESSION_KEY) ?? 'null');
     if (
       data &&
       typeof data.token === 'string' &&
@@ -22,12 +25,25 @@ export function loadSession() {
   return null;
 }
 
-export function saveSession(session) {
+export function loadSession() {
+  return read(localStorage) ?? read(sessionStorage);
+}
+
+/**
+ * Save the session. When `remember` is omitted we keep it wherever it
+ * already lives (used when refreshing the user from /api/auth/me).
+ */
+export function saveSession(session, remember) {
+  const persistent = remember ?? Boolean(read(localStorage));
+  const payload = JSON.stringify({ token: session.token, user: session.user });
   try {
-    localStorage.setItem(
-      SESSION_KEY,
-      JSON.stringify({ token: session.token, user: session.user }),
-    );
+    if (persistent) {
+      localStorage.setItem(SESSION_KEY, payload);
+      sessionStorage.removeItem(SESSION_KEY);
+    } else {
+      sessionStorage.setItem(SESSION_KEY, payload);
+      localStorage.removeItem(SESSION_KEY);
+    }
   } catch {
     // Private mode / full storage: stay logged in for this tab only.
   }
@@ -36,6 +52,11 @@ export function saveSession(session) {
 export function clearSession() {
   try {
     localStorage.removeItem(SESSION_KEY);
+  } catch {
+    // Nothing to clear.
+  }
+  try {
+    sessionStorage.removeItem(SESSION_KEY);
   } catch {
     // Nothing to clear.
   }

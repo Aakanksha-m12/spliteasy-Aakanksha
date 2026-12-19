@@ -3,10 +3,10 @@ import { Avatar } from './Avatar.jsx';
 import { Plus } from './Icons.jsx';
 
 /**
- * Read-only member chips + the stretch-goal "add a member" form.
+ * Member chips + the stretch-goal "add a member" form.
  * Removing a member isn't part of the API, so there is no × button.
  */
-export function MemberChips({ people, maxPeople = 6, onAdd }) {
+export function MemberChips({ people, maxPeople = 6, onAdd, selfId = null }) {
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState('');
   const [saving, setSaving] = useState(false);
@@ -31,6 +31,11 @@ export function MemberChips({ people, maxPeople = 6, onAdd }) {
     const clean = name.replace(/\s+/g, ' ').trim();
     if (!clean) return;
 
+    if (people.some((person) => person.name.toLowerCase() === clean.toLowerCase())) {
+      onAdd(clean); // let the page's API error message surface
+      return;
+    }
+
     setSaving(true);
     const ok = await onAdd(clean);
     setSaving(false);
@@ -42,18 +47,19 @@ export function MemberChips({ people, maxPeople = 6, onAdd }) {
   }
 
   return (
-    <div className="groupbar">
-      <span className="people-label">Group members</span>
+    <div className="gp-people">
+      <span className="people-label">People</span>
 
       {people.map((person) => (
-        <span className="pchip" key={person.id}>
-          <Avatar person={person} />
+        <span className={`chip${person.id === selfId ? ' you' : ''}`} key={person.id}>
+          {person.id === selfId ? null : <Avatar person={person} />}
           {person.name}
+          {person.id === selfId ? <span className="you-tag">You</span> : null}
         </span>
       ))}
 
       {adding ? (
-        <form className="addform" onSubmit={submit}>
+        <form className="chip-form" onSubmit={submit}>
           <input
             ref={inputRef}
             value={name}
@@ -65,22 +71,22 @@ export function MemberChips({ people, maxPeople = 6, onAdd }) {
             maxLength={24}
             aria-label="New member's name"
           />
-          <button type="submit" className="mini" disabled={saving}>
+          <button type="submit" className="btn btn-primary btn-sm" disabled={saving || !name.trim()}>
             {saving ? 'Adding…' : 'Add'}
           </button>
-          <button type="button" className="mini ghost" onClick={close}>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={close}>
             Cancel
           </button>
         </form>
       ) : (
         <button
           type="button"
-          className="addperson"
+          className="chip-add"
           onClick={open}
           disabled={atMax}
           title={atMax ? 'Groups top out at six' : 'Add someone to the group'}
         >
-          <Plus />
+          <Plus size={13} />
           {atMax ? 'Six is the max' : 'Add a member'}
         </button>
       )}

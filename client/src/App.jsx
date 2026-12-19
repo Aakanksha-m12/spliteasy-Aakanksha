@@ -4,6 +4,7 @@ import { useAuth } from './lib/auth.jsx';
 import { AuthPage } from './pages/AuthPage.jsx';
 import { GroupPage } from './pages/GroupPage.jsx';
 import { GroupsPage } from './pages/GroupsPage.jsx';
+import { NotFound } from './pages/NotFound.jsx';
 
 /**
  * Wraps every logged-in page. While the stored token is being checked we show
@@ -40,7 +41,14 @@ export default function App() {
           </Protected>
         }
       />
-      <Route path="*" element={<Navigate to="/groups" replace />} />
+      <Route
+        path="*"
+        element={
+          <Protected>
+            <NotFound />
+          </Protected>
+        }
+      />
     </Routes>
   );
 }

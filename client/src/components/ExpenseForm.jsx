@@ -3,16 +3,27 @@ import { Avatar } from './Avatar.jsx';
 import { Check } from './Icons.jsx';
 import { MAX_AMOUNT, parseAmount } from '../lib/money.js';
 
-export function ExpenseForm({ people, onAdd }) {
+export function ExpenseForm({ people, onAdd, autoFocus = false }) {
   const [desc, setDesc] = useState('');
   const [amount, setAmount] = useState('');
   const [paidBy, setPaidBy] = useState(people[0]?.id ?? '');
   const [sharedBy, setSharedBy] = useState(() => people.map((person) => person.id));
   const descRef = useRef(null);
+  const sectionRef = useRef(null);
   const prevPeopleRef = useRef(people.map((person) => person.id));
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const peopleKey = people.map((person) => person.id).join('|');
+
+  // Coming from the "+" button on the overview: scroll the composer into view and focus it.
+  useEffect(() => {
+    if (!autoFocus) return undefined;
+    const timer = setTimeout(() => {
+      sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      descRef.current?.focus();
+    }, 120);
+    return () => clearTimeout(timer);
+  }, [autoFocus]);
 
   // Keep the draft in step with the group: drop people who left, include people who joined,
   // and respect anyone the user deliberately unchecked.
@@ -75,9 +86,11 @@ export function ExpenseForm({ people, onAdd }) {
       return;
     }
 
-    const ordered = people.filter((person) => sharedBy.includes(person.id)).map((person) => person.id);
+    const ordered = people
+      .filter((person) => sharedBy.includes(person.id))
+      .map((person) => person.id);
 
-        setSaving(true);
+    setSaving(true);
     const saved = await onAdd({
       desc: cleanDesc.slice(0, 60),
       amount: paise,
@@ -95,8 +108,11 @@ export function ExpenseForm({ people, onAdd }) {
   }
 
   return (
-    <section className="form-card" aria-label="Add an expense">
-      <h2 className="eyebrow">Add to the tab</h2>
+    <section className="panel composer" aria-label="Add an expense" ref={sectionRef}>
+      <div className="panel-head">
+        <h2 className="panel-title">Add an expense</h2>
+        <span className="panel-note">split in seconds</span>
+      </div>
 
       <form onSubmit={submit} noValidate>
         <label className="field">
@@ -142,7 +158,7 @@ export function ExpenseForm({ people, onAdd }) {
           </label>
         </div>
 
-        <div className="field field-share">
+        <div className="field">
           <span>Who shared it?</span>
           <div className="share-chips">
             {people.map((person) => {
@@ -159,7 +175,7 @@ export function ExpenseForm({ people, onAdd }) {
                   {person.name}
                   {on ? (
                     <span className="tick">
-                      <Check />
+                      <Check size={8} />
                     </span>
                   ) : null}
                 </button>
@@ -175,11 +191,10 @@ export function ExpenseForm({ people, onAdd }) {
           </p>
         ) : null}
 
-        <button type="submit" className="btn-primary" disabled={saving}>
+        <button type="submit" className="btn btn-primary btn-block" disabled={saving}>
           {saving ? 'Adding…' : 'Add expense'}
         </button>
       </form>
     </section>
   );
-  }
-
+}

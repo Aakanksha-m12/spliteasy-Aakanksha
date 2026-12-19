@@ -1,36 +1,25 @@
 import { Link } from 'react-router-dom';
-import { useAuth } from '../lib/auth.jsx';
-import { Logo, LogOut } from './Icons.jsx';
-import { ThemePill } from './ThemePill.jsx';
+import { Brand } from './Brand.jsx';
+import { ProfileMenu } from './ProfileMenu.jsx';
+import { ThemeToggle } from './ThemeToggle.jsx';
 
-/**
- * Top bar for the logged-in pages: brand link home, who you are, theme toggle, logout.
- */
+/** Top bar for the logged-in pages: brand, Groups tab, theme switch, account menu. */
 export function AppHeader() {
-  const { user, logout } = useAuth();
-  const initial = (user?.name?.trim()[0] ?? '?').toUpperCase();
-
   return (
-    <header className="top app-top">
-      <Link to="/groups" className="brand brand-link" aria-label="SplitEasy — your groups">
-        <span className="mark">
-          <Logo />
-        </span>
-        <span className="wordmark">SplitEasy</span>
+    <header className="app-top">
+      <Link to="/groups" className="top-brand" aria-label="SplitEasy — your groups" style={{ textDecoration: 'none' }}>
+        <Brand />
       </Link>
 
+      <nav className="top-nav" aria-label="Main">
+        <Link to="/groups" aria-current="page">
+          Groups
+        </Link>
+      </nav>
+
       <div className="top-actions">
-        <span className="user-chip" title={user?.email ?? ''}>
-          <span className="av user-av">{initial}</span>
-          <span className="user-name">{user?.name}</span>
-        </span>
-
-        <ThemePill />
-
-        <button type="button" className="theme-pill logout-pill" onClick={logout} title="Log out">
-          <LogOut size={13} />
-          <span>Logout</span>
-        </button>
+        <ThemeToggle />
+        <ProfileMenu />
       </div>
     </header>
   );

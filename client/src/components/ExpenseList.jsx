@@ -1,17 +1,18 @@
 import { formatAmount } from '../lib/money.js';
+import { Trash } from './Icons.jsx';
 
 export function ExpenseList({ expenses, peopleById, onDelete }) {
   if (!expenses.length) {
     return (
-      <div className="receipt-empty">
-        <p className="empty-title">A blank tab.</p>
-        <p className="empty-copy">Add the first expense and it will print right here.</p>
+      <div className="xempty">
+        <b>No expenses yet.</b>
+        <span>Add the first one and it will show up here.</span>
       </div>
     );
   }
 
   return (
-    <ul className="r-items">
+    <ul className="xlist">
       {expenses.map((expense) => {
         const payer = peopleById.get(expense.paidBy)?.name ?? 'Someone';
         const only =
@@ -19,27 +20,23 @@ export function ExpenseList({ expenses, peopleById, onDelete }) {
         const splitLabel = only ? `just for ${only}` : `split ${expense.sharedBy.length} ways`;
 
         return (
-          <li className="r-item" key={expense.id}>
-            <div className="r-line">
-              <span className="r-desc">{expense.desc}</span>
-              <span className="r-dots" aria-hidden="true" />
-              <span className="r-amt">{formatAmount(expense.amount)}</span>
-            </div>
-
-            <div className="r-sub">
-              <span>
+          <li className="xrow" key={expense.id}>
+            <div className="xrow-main">
+              <span className="xrow-desc">{expense.desc}</span>
+              <span className="xrow-sub">
                 {payer} paid · {splitLabel}
               </span>
-              <button
-                type="button"
-                className="void"
-                onClick={() => onDelete(expense)}
-                aria-label={`Delete ${expense.desc}`}
-                title="Delete this line"
-              >
-                delete
-              </button>
             </div>
+            <span className="xrow-amt">{formatAmount(expense.amount)}</span>
+            <button
+              type="button"
+              className="xrow-del"
+              onClick={() => onDelete(expense)}
+              aria-label={`Delete ${expense.desc}`}
+              title="Delete this expense"
+            >
+              <Trash size={15} />
+            </button>
           </li>
         );
       })}

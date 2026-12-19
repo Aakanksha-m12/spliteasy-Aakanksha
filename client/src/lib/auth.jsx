@@ -53,10 +53,10 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
-  const login = useCallback(async (email, password) => {
+  const login = useCallback(async (email, password, remember = true) => {
     const data = await api.auth.login({ email, password });
     const next = { token: data.token, user: data.user };
-    saveSession(next);
+    saveSession(next, remember);
     setSession(next);
     setExpired(false);
     return data.user;

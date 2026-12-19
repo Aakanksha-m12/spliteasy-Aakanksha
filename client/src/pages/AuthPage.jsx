@@ -1,21 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { FloatingField } from '../components/auth/FloatingField.jsx';
+import { Brand } from '../components/Brand.jsx';
 import { PasswordRules, passwordProblem } from '../components/auth/PasswordRules.jsx';
-import { SplitScene } from '../components/auth/SplitScene.jsx';
-import { SplitNotes } from '../components/SplitNotes.jsx';
-import {
-  ArrowRight,
-  Check,
-  Eye,
-  EyeOff,
-  Lock,
-  Logo,
-  Mail,
-  User,
-} from '../components/Icons.jsx';
-import { Mascot } from '../components/Mascot.jsx';
-import { ThemePill } from '../components/ThemePill.jsx';
+import { ThemeToggle } from '../components/ThemeToggle.jsx';
+import { ArrowRight, Check, Eye, EyeOff } from '../components/Icons.jsx';
 import { useAuth } from '../lib/auth.jsx';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -29,17 +17,18 @@ export function AuthPage({ mode }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [remember, setRemember] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [capsOn, setCapsOn] = useState(false);
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState('');
   const [phase, setPhase] = useState('idle'); // idle | submitting | success
-  const [shaking, setShaking] = useState(false);
   const timer = useRef(null);
   const lastMode = useRef(mode);
 
   const from = location.state?.from;
   const target = from ? `${from.pathname}${from.search ?? ''}` : '/groups';
+  const notice = location.state?.notice;
 
   useEffect(() => {
     if (!booting && user && phase === 'idle') navigate(target, { replace: true });
@@ -47,8 +36,12 @@ export function AuthPage({ mode }) {
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
+  useEffect(() => {
+    document.title = `${isLogin ? 'Log in' : 'Create account'} · SplitEasy`;
+  }, [isLogin]);
+
   // Reset the form when switching /login <-> /register (not on first mount,
-  // so the "session expired" notice survives the redirect).
+  // so the "session expired" / "account ready" notices survive the redirect).
   useEffect(() => {
     if (lastMode.current === mode) return;
     lastMode.current = mode;
@@ -58,17 +51,11 @@ export function AuthPage({ mode }) {
     setPassword('');
     setShowPassword(false);
     setCapsOn(false);
-    setShaking(false);
     clearExpired();
   }, [mode, clearExpired]);
 
   function clearError(field) {
     setErrors((current) => (current[field] ? { ...current, [field]: '' } : current));
-  }
-
-  function shake() {
-    setShaking(false);
-    window.requestAnimationFrame(() => setShaking(true));
   }
 
   async function handleSubmit(event) {
@@ -95,7 +82,6 @@ export function AuthPage({ mode }) {
     if (Object.keys(nextErrors).length) {
       setErrors(nextErrors);
       setFormError(Object.values(nextErrors)[0]);
-      shake();
       return;
     }
 
@@ -104,23 +90,23 @@ export function AuthPage({ mode }) {
     setPhase('submitting');
 
     try {
-  if (isLogin) {
-    await login(cleanEmail, password);
-    setPhase('success');
-    timer.current = setTimeout(() => navigate(target, { replace: true }), 900);
-  } else {
-    await register(cleanName, cleanEmail, password);
-    setPhase('success');
-    timer.current = setTimeout(
-      () =>
-        navigate('/login', {
-          replace: true,
-          state: { ...(location.state ?? {}), notice: 'Please log in to continue.' },
-        }),
-      900,
-    );
-  }
-} catch (error) {
+      if (isLogin) {
+        await login(cleanEmail, password, remember);
+        setPhase('success');
+        timer.current = setTimeout(() => navigate(target, { replace: true }), 700);
+      } else {
+        await register(cleanName, cleanEmail, password);
+        setPhase('success');
+        timer.current = setTimeout(
+          () =>
+            navigate('/login', {
+              replace: true,
+              state: { ...(location.state ?? {}), notice: 'Account created. Please log in to continue.' },
+            }),
+          700,
+        );
+      }
+    } catch (error) {
       if (error.status === 400) {
         if (/already exists/i.test(error.message)) setErrors({ email: error.message });
         else if (/password/i.test(error.message)) setErrors({ password: error.message });
@@ -128,7 +114,6 @@ export function AuthPage({ mode }) {
       }
       setFormError(error.message);
       setPhase('idle');
-      shake();
     }
   }
 
@@ -136,244 +121,202 @@ export function AuthPage({ mode }) {
 
   return (
     <div className="auth">
-      <div className="auth-ambient" aria-hidden="true">
-        <i />
-        <i />
-        <i />
+      <aside className="auth-brand">
+        <div className="auth-orbs" aria-hidden="true" />
+        <Brand />
+        <div className="auth-pitch">
+          <p className="auth-tagline">
+            Split the bill.
+            <br />
+            <em>Keep the friends.</em>
+          </p>
+          <ul className="auth-points">
+            <li>
+              <i aria-hidden="true">
+                <Check size={11} />
+              </i>
+              Add shared expenses in seconds
+            </li>
+            <li>
+              <i aria-hidden="true">
+                <Check size={11} />
+              </i>
+              See exactly who owes whom
+            </li>
+            <li>
+              <i aria-hidden="true">
+                <Check size={11} />
+              </i>
+              Settle up with the fewest payments
+            </li>
+          </ul>
+        </div>
+      </aside>
+
+      <div className="auth-band">
+        <Brand />
+        <p className="auth-band-tag">
+          Split the bill. <em>Keep the friends.</em>
+        </p>
       </div>
 
-      <Mascot variant="cat" />
-
-      <header className="auth-top">
-        <div className="brand">
-          <span className="mark">
-            <Logo />
-          </span>
-          <span className="wordmark">SplitEasy</span>
+      <main className="auth-panel">
+        <div className="auth-theme">
+          <ThemeToggle />
         </div>
 
-        <div className="auth-top-right">
-          <span className="auth-top-note">
-            {isLogin ? 'New here?' : 'Already have an account?'}
-          </span>
-          <Link
-            className="auth-top-link"
-            to={isLogin ? '/register' : '/login'}
-            state={location.state}
-          >
-            {isLogin ? 'Create account' : 'Log in'}
-          </Link>
-          <ThemePill />
-        </div>
-      </header>
+        <div className="auth-inner">
+          {expired && isLogin ? (
+            <p className="auth-notice warn" role="status">
+              Your session expired. Please log in again.
+            </p>
+          ) : null}
 
-      <main className="auth-grid">
-        <section className="auth-pitch">
-          <h1 className="auth-headline">
-            Split the bill.
-            <span>
-              Keep the <em>friends.</em>
-            </span>
-          </h1>
+          {isLogin && notice ? (
+            <p className="auth-notice" role="status">
+              {notice}
+            </p>
+          ) : null}
 
-          <p className="auth-lede">
-            Dinner, cabs, rent — log in and every share is already waiting for you.
+          <h1 className="auth-title">{isLogin ? 'Welcome back.' : 'Create your account.'}</h1>
+          <p className="auth-sub">
+            {isLogin
+              ? 'Log in to see your groups and who owes what.'
+              : 'Start splitting in seconds. It is free.'}
           </p>
 
-          <div className="stage-panel">
-            <span className="spark s1">✦</span>
-            <span className="spark s2">✦</span>
-            <span className="spark s3">✦</span>
-            <SplitScene />
-          </div>
-
-          <SplitNotes />
-
-          <p className="auth-signoff">No spreadsheets. No IOUs.</p>
-        </section>
-
-        <section className="auth-card-wrap" key={mode}>
-          <div
-            className={`auth-card${shaking ? ' is-shaking' : ''}${phase === 'success' ? ' is-success' : ''}`}
-            onAnimationEnd={(event) => {
-              if (event.animationName === 'card-shake') setShaking(false);
-            }}
-          >
-            <div className="auth-tabs" data-mode={mode} role="tablist" aria-label="Account">
-              <span className="auth-tab-pill" aria-hidden="true" />
-              <Link
-                to="/login"
-                state={location.state}
-                className={isLogin ? 'auth-tab active' : 'auth-tab'}
-                role="tab"
-                aria-selected={isLogin}
-              >
-                Log in
-              </Link>
-              <Link
-                to="/register"
-                state={location.state}
-                className={!isLogin ? 'auth-tab active' : 'auth-tab'}
-                role="tab"
-                aria-selected={!isLogin}
-              >
-                Sign up
-              </Link>
-            </div>
-
-            {expired && isLogin ? (
-              <p className="auth-notice" role="status">
-                Your session expired. Please log in again.
-              </p>
-            ) : null}
-
-            {isLogin && location.state?.notice ? (
-               <p className="auth-notice" role="status">
-                 {location.state.notice}
-               </p>
-            ) : null}
-
-            
-
-            <h2 className="auth-title">{isLogin ? 'Welcome back.' : 'Open your first tab.'}</h2>
-            <p className="auth-sub">
-              {isLogin
-                ? 'Pick up where your group left off.'
-                : 'Create an account and start splitting in seconds.'}
-            </p>
-
-            <form onSubmit={handleSubmit} noValidate>
-              {!isLogin ? (
-                <FloatingField
-                  label="Name"
+          <form className="auth-form" onSubmit={handleSubmit} noValidate>
+            {!isLogin ? (
+              <label className="field">
+                <span>Name</span>
+                <input
                   name="name"
-                  icon={<User size={15} />}
                   value={name}
                   onChange={(event) => {
                     setName(event.target.value);
                     clearError('name');
                   }}
+                  placeholder="e.g. Aakanksha"
                   autoComplete="name"
                   maxLength={40}
                   autoFocus
-                  error={errors.name}
+                  aria-invalid={Boolean(errors.name)}
                 />
-              ) : null}
+                {errors.name ? <span className="field-error">{errors.name}</span> : null}
+              </label>
+            ) : null}
 
-              <FloatingField
-                label="Email"
+            <label className="field">
+              <span>Email address</span>
+              <input
                 name="email"
                 type="email"
                 inputMode="email"
-                icon={<Mail size={15} />}
                 value={email}
                 onChange={(event) => {
                   setEmail(event.target.value);
                   clearError('email');
                 }}
+                placeholder="you@example.com"
                 autoComplete="email"
                 spellCheck={false}
                 autoFocus={isLogin}
-                error={errors.email}
+                aria-invalid={Boolean(errors.email)}
               />
+              {errors.email ? <span className="field-error">{errors.email}</span> : null}
+            </label>
 
-              <FloatingField
-                label="Password"
-                name="password"
-                type={showPassword ? 'text' : 'password'}
-                icon={<Lock size={15} />}
-                value={password}
-                onChange={(event) => {
-                  setPassword(event.target.value);
-                  clearError('password');
-                }}
-                autoComplete={isLogin ? 'current-password' : 'new-password'}
-                maxLength={72}
-                onKeyUp={(event) => setCapsOn(Boolean(event.getModifierState?.('CapsLock')))}
-                onBlur={() => setCapsOn(false)}
-                error={errors.password}
-                right={
-                  <button
-                    type="button"
-                    className={`ff-eye${showPassword ? ' is-on' : ''}`}
-                    onClick={() => setShowPassword((visible) => !visible)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    aria-pressed={showPassword}
-                  >
-                    {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
-                  </button>
-                }
-              />
+            <label className="field">
+              <span>Password</span>
+              <span className="input-wrap">
+                <input
+                  name="password"
+                  type={showPassword ? 'text' : 'password'}
+                  value={password}
+                  onChange={(event) => {
+                    setPassword(event.target.value);
+                    clearError('password');
+                  }}
+                  placeholder={isLogin ? 'Your password' : 'At least 8 characters'}
+                  autoComplete={isLogin ? 'current-password' : 'new-password'}
+                  maxLength={72}
+                  onKeyUp={(event) => setCapsOn(Boolean(event.getModifierState?.('CapsLock')))}
+                  onBlur={() => setCapsOn(false)}
+                  aria-invalid={Boolean(errors.password)}
+                />
+                <button
+                  type="button"
+                  className="input-eye"
+                  onClick={() => setShowPassword((visible) => !visible)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-pressed={showPassword}
+                >
+                  {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                </button>
+              </span>
+              {errors.password ? <span className="field-error">{errors.password}</span> : null}
+            </label>
 
-              {!isLogin ? <PasswordRules password={password} /> : null}
+            {!isLogin ? <PasswordRules password={password} /> : null}
 
-              {capsOn ? (
-                <p className="caps-hint" role="status">
-                  Caps Lock is on
-                </p>
-              ) : null}
+            {capsOn ? (
+              <p className="caps-hint" role="status">
+                Caps Lock is on
+              </p>
+            ) : null}
 
-              {formError ? (
-                <p className="auth-error" role="alert" aria-live="assertive">
-                  <span className="auth-error-mark" aria-hidden="true">
-                    !
-                  </span>
-                  {formError}
-                </p>
-              ) : null}
+            {isLogin ? (
+              <label className="check auth-remember">
+                <input
+                  type="checkbox"
+                  checked={remember}
+                  onChange={(event) => setRemember(event.target.checked)}
+                />
+                <span>Keep me logged in on this device</span>
+              </label>
+            ) : null}
 
-              <button
-                type="submit"
-                className={`auth-submit${phase === 'submitting' ? ' is-loading' : ''}${phase === 'success' ? ' is-success' : ''}`}
-                disabled={busy}
-              >
-                {phase === 'success' ? (
-                  <>
-                    <Check size={16} />
-                    <span>You&apos;re in</span>
-                  </>
-                ) : phase === 'submitting' ? (
-                  <>
-                    <span className="auth-spinner" aria-hidden="true" />
-                    <span>{isLogin ? 'Checking your tab…' : 'Opening your tab…'}</span>
-                  </>
-                ) : (
-                  <>
-                    <span>{isLogin ? 'Log in' : 'Create account'}</span>
-                    <ArrowRight size={15} />
-                  </>
-                )}
-              </button>
-            </form>
+            {formError ? (
+              <p className="form-error" role="alert" aria-live="assertive">
+                {formError}
+              </p>
+            ) : null}
 
-            <p className="auth-switch">
-              {isLogin ? (
+            <button type="submit" className="btn btn-primary btn-lg btn-block auth-submit" disabled={busy}>
+              {phase === 'success' ? (
                 <>
-                  New to SplitEasy?{' '}
-                  <Link to="/register" state={location.state}>
-                    Create an account
-                  </Link>
+                  <Check size={15} />
+                  <span>{isLogin ? 'You are in' : 'Account created'}</span>
                 </>
+              ) : phase === 'submitting' ? (
+                <span>{isLogin ? 'Logging in…' : 'Creating account…'}</span>
               ) : (
                 <>
-                  Already have an account?{' '}
-                  <Link to="/login" state={location.state}>
-                    Log in
-                  </Link>
+                  <span>{isLogin ? 'Log in' : 'Create account'}</span>
+                  <ArrowRight size={15} />
                 </>
               )}
-            </p>
+            </button>
+          </form>
 
-            {phase === 'success' ? (
-              <div className="auth-done" role="status">
-                <span className="auth-done-ring">
-                  <Check size={24} />
-                </span>
-                <span className="auth-done-text">You&apos;re in</span>
-              </div>
-            ) : null}
-          </div>
-        </section>
+          <p className="auth-alt">
+            {isLogin ? (
+              <>
+                New to SplitEasy?{' '}
+                <Link to="/register" state={location.state}>
+                  Create an account
+                </Link>
+              </>
+            ) : (
+              <>
+                Already have an account?{' '}
+                <Link to="/login" state={location.state}>
+                  Log in
+                </Link>
+              </>
+            )}
+          </p>
+        </div>
       </main>
     </div>
   );

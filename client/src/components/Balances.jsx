@@ -1,14 +1,14 @@
 import { formatAmount, formatSigned } from '../lib/money.js';
 import { Avatar } from './Avatar.jsx';
 
-export function Balances({ rows }) {
+export function Balances({ rows, selfId = null }) {
   const maxAbs = Math.max(...rows.map((row) => Math.abs(row.balance)), 1);
 
   return (
-    <div className="balances-card">
-      <div className="card-head">
-        <h2 className="eyebrow">Who paid what</h2>
-        <span className="count">paid − share</span>
+    <section className="panel" aria-label="Who paid what">
+      <div className="panel-head">
+        <h2 className="panel-title">Who paid what</h2>
+        <span className="panel-note">paid − share</span>
       </div>
 
       <ul className="b-list">
@@ -21,7 +21,10 @@ export function Balances({ rows }) {
             <li className="b-row" key={row.id}>
               <Avatar person={row} />
               <div className="b-main">
-                <span className="b-name">{row.name}</span>
+                <span className="b-name">
+                  {row.name}
+                  {row.id === selfId ? <span className="you-tag">You</span> : null}
+                </span>
                 <span className="b-paid">
                   paid {formatAmount(row.paid)} · share {formatAmount(row.share)}
                 </span>
@@ -37,8 +40,6 @@ export function Balances({ rows }) {
           );
         })}
       </ul>
-
-      <p className="b-foot">positive = gets back · negative = owes</p>
-    </div>
+    </section>
   );
 }
