@@ -29,7 +29,7 @@
             : window.matchMedia('(prefers-color-scheme: dark)').matches
               ? 'dark'
               : 'light';
-        var palettes = ['forest', 'burgundy', 'sage', 'teal', 'orchid', 'vermilion', 'cobalt', 'celadon'];
+        var palettes = ['forest', 'teal', 'cobalt'];
         var palette = saved && palettes.indexOf(saved.palette) !== -1 ? saved.palette : 'forest';
         document.documentElement.dataset.theme = theme;
         document.documentElement.dataset.palette = palette;

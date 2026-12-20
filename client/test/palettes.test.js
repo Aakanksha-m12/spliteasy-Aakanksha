@@ -10,8 +10,12 @@ import {
 } from '../src/lib/palettes.js';
 
 test('every palette is exactly three colours per theme', () => {
-  assert.equal(PALETTES.length, 8);
-  assert.equal(new Set(PALETTES.map((p) => p.id)).size, 8);
+  assert.equal(PALETTES.length, 3);
+  assert.deepEqual(
+    PALETTES.map((p) => p.id),
+    ['forest', 'teal', 'cobalt'],
+  );
+  assert.equal(new Set(PALETTES.map((p) => p.id)).size, 3);
   for (const palette of PALETTES) {
     for (const theme of ['light', 'dark']) {
       const colors = palette.colors[theme];
@@ -45,6 +49,7 @@ test('palette helpers return the three theme colours', () => {
   ]);
   assert.equal(paletteThemeColor(forest, 'dark'), forest.colors.dark.page);
   assert.equal(paletteById('nope').id, DEFAULT_PALETTE);
-  assert.equal(isPaletteId('celadon'), true);
+  assert.equal(isPaletteId('cobalt'), true);
   assert.equal(isPaletteId('nope'), false);
+  assert.equal(isPaletteId('celadon'), false);
 });

@@ -24,30 +24,6 @@
   --c-accent: #cfa96e;
 }
 
-/* Burgundy — Cosmic latte · mocha · burgundy / caramel */
-:root[data-palette='burgundy'] {
-  --c-page: #f3e8d8;
-  --c-ink: #33201b;
-  --c-accent: #8f1f3a;
-}
-:root[data-palette='burgundy'][data-theme='dark'] {
-  --c-page: #1a1112;
-  --c-ink: #f0e2d5;
-  --c-accent: #d19a6a;
-}
-
-/* Sage — Pale sage · muted forest · burnt amber */
-:root[data-palette='sage'] {
-  --c-page: #eef0e6;
-  --c-ink: #34473a;
-  --c-accent: #9a4c19;
-}
-:root[data-palette='sage'][data-theme='dark'] {
-  --c-page: #141a16;
-  --c-ink: #e4e9df;
-  --c-accent: #c3b27c;
-}
-
 /* Teal — Creme · deep teal · orange */
 :root[data-palette='teal'] {
   --c-page: #f5f0e2;
@@ -60,30 +36,6 @@
   --c-accent: #dca56d;
 }
 
-/* Orchid — Creme · ink · orchid pink / lilac */
-:root[data-palette='orchid'] {
-  --c-page: #f7f2ea;
-  --c-ink: #231f2b;
-  --c-accent: #a5327c;
-}
-:root[data-palette='orchid'][data-theme='dark'] {
-  --c-page: #18131d;
-  --c-ink: #ece3ef;
-  --c-accent: #c4a5d8;
-}
-
-/* Vermilion — Bone · bottle green · vermilion / clay */
-:root[data-palette='vermilion'] {
-  --c-page: #f3efe2;
-  --c-ink: #123c2d;
-  --c-accent: #ad3510;
-}
-:root[data-palette='vermilion'][data-theme='dark'] {
-  --c-page: #111a15;
-  --c-ink: #e8e5d8;
-  --c-accent: #d98f6b;
-}
-
 /* Cobalt — Sand · terracotta · cobalt / clay */
 :root[data-palette='cobalt'] {
   --c-page: #ece1cb;
@@ -94,18 +46,6 @@
   --c-page: #14161d;
   --c-ink: #e7e5da;
   --c-accent: #d8a47a;
-}
-
-/* Celadon — Celadon · indigo · gold / brass */
-:root[data-palette='celadon'] {
-  --c-page: #eaf0ea;
-  --c-ink: #1d2756;
-  --c-accent: #7d590d;
-}
-:root[data-palette='celadon'][data-theme='dark'] {
-  --c-page: #101526;
-  --c-ink: #e3ebe5;
-  --c-accent: #d3b878;
 }
 
 /* ---------- Light — derived from the three colours ---------- */
