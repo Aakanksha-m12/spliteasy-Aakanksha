@@ -34,10 +34,7 @@ userSchema.index({ email: 1 }, { unique: true });
 // Whatever is put in passwordHash gets replaced by its bcrypt hash.
 userSchema.pre('save', async function hashPassword() {
   if (!this.isModified('passwordHash')) return;
-  userSchema.pre('save', async function hashPassword() {
-  if (!this.isModified('passwordHash')) return;
   this.passwordHash = await bcrypt.hash(this.passwordHash, 12);
-});
 });
 
 // Compare a typed password with the stored hash. Works only if passwordHash was selected.
