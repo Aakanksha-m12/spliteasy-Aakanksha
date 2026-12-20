@@ -9,8 +9,20 @@ import {
 
 const goa = { members: ['Aman', 'Riya', 'Karan'] };
 const goaDocs = [
-  { _id: 'e1', description: 'Resort', amount: 900, paidBy: 'Aman', sharedBy: ['Aman', 'Riya', 'Karan'] },
-  { _id: 'e2', description: 'Cab', amount: 300, paidBy: 'Riya', sharedBy: ['Aman', 'Riya', 'Karan'] },
+  {
+    _id: 'e1',
+    description: 'Resort',
+    amountPaise: 90000,
+    paidBy: 'Aman',
+    sharedBy: ['Aman', 'Riya', 'Karan'],
+  },
+  {
+    _id: 'e2',
+    description: 'Cab',
+    amountPaise: 30000,
+    paidBy: 'Riya',
+    sharedBy: ['Aman', 'Riya', 'Karan'],
+  },
 ];
 
 test('findSelfId matches full name or first name, case-insensitively', () => {
@@ -40,10 +52,15 @@ test('yourBalanceIn is null when the user is not a member of the group', () => {
 test('yourBalanceIn works for newly split groups where "You" is a member', () => {
   const group = { members: ['Aakanksha', 'Riya'] };
   const docs = [
-    { _id: 'e1', description: 'Dinner', amount: 1000, paidBy: 'Riya', sharedBy: ['Aakanksha', 'Riya'] },
+    { _id: 'e1', description: 'Dinner', amountPaise: 100000, paidBy: 'Riya', sharedBy: ['Aakanksha', 'Riya'] },
   ];
   assert.equal(yourBalanceIn(group, docs, { name: 'Aakanksha Sharma' }), -50000);
   assert.equal(yourBalanceIn(group, [], { name: 'Aakanksha Sharma' }), 0);
+});
+
+test('yourBalanceIn still reads legacy expense documents saved in rupees', () => {
+  const legacy = [{ _id: 'e1', description: 'Resort', amount: 900, paidBy: 'Aman', sharedBy: ['Aman', 'Riya', 'Karan'] }];
+  assert.equal(yourBalanceIn(goa, legacy, { name: 'Aman' }), 60000);
 });
 
 test('summariseGroups adds up only real balances and counts unsettled groups', () => {

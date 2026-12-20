@@ -1,3 +1,5 @@
+import { capitalizeName, titleCase } from './text.js';
+
 /**
  * The UI (balance.js, ExpenseForm, overview.js…) identifies people by an `id`.
  * Inside a group, people are just names, so we use the lowercased name as the id.
@@ -10,9 +12,18 @@ export function memberId(name) {
 export function toPeople(members = []) {
   return members.map((name, index) => ({
     id: memberId(name),
-    name,
+    name: capitalizeName(name),
     tone: index % 6,
   }));
+}
+
+/**
+ * The API stores whole paise as `amountPaise`. Older documents saved `amount`
+ * in rupees, so fall back to converting those when reading legacy data.
+ */
+export function amountPaiseOf(doc) {
+  if (Number.isInteger(doc?.amountPaise)) return doc.amountPaise;
+  return Math.round(Number(doc?.amount ?? 0) * 100);
 }
 
 export function toExpense(doc, peopleByName) {
@@ -25,8 +36,8 @@ export function toExpense(doc, peopleByName) {
 
   return {
     id: doc._id,
-    desc: doc.description,
-    amount: Math.round(Number(doc.amount) * 100),
+    desc: titleCase(doc.description),
+    amount: amountPaiseOf(doc),
     paidBy: payer?.id ?? '',
     sharedBy: shared.length ? shared : payer ? [payer.id] : [],
     createdAt: new Date(doc.date ?? doc.createdAt ?? Date.now()).getTime(),
@@ -35,20 +46,24 @@ export function toExpense(doc, peopleByName) {
 
 export function toApiExpense(expense, peopleById) {
   return {
-    description: expense.desc,
-    amount: expense.amount / 100,
+    description: titleCase(expense.desc),
+    amountPaise: expense.amount,
     paidBy: peopleById.get(expense.paidBy)?.name ?? expense.paidBy,
     sharedBy: expense.sharedBy.map((id) => peopleById.get(id)?.name).filter(Boolean),
   };
 }
 
 export function toGroup(doc) {
+  const totalPaise = Number.isInteger(doc.totalPaise)
+    ? doc.totalPaise
+    : Math.round(Number(doc.total ?? 0) * 100);
+
   return {
     id: doc._id,
-    name: doc.name,
-    members: Array.isArray(doc.members) ? doc.members : [],
+    name: titleCase(doc.name),
+    members: (Array.isArray(doc.members) ? doc.members : []).map(capitalizeName),
     expenseCount: doc.expenseCount ?? 0,
-    totalPaise: Math.round(Number(doc.total ?? 0) * 100),
+    totalPaise,
     createdAt: new Date(doc.createdAt ?? Date.now()).getTime(),
   };
 }

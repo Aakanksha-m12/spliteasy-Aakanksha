@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../lib/auth.jsx';
+import { capitalizeName } from '../lib/text.js';
 import { ChevronDown, LogOut } from './Icons.jsx';
 
 /** Avatar button + dropdown with the account details and Log out. */
@@ -26,8 +27,9 @@ export function ProfileMenu() {
     };
   }, [open]);
 
-  const initial = (user?.name?.trim()[0] ?? '?').toUpperCase();
-  const firstName = (user?.name ?? '').trim().split(/\s+/)[0] || 'Account';
+  const displayName = capitalizeName(user?.name ?? '');
+  const initial = (displayName.trim()[0] ?? '?').toUpperCase();
+  const firstName = displayName.trim().split(/\s+/)[0] || 'Account';
 
   return (
     <div className="profile" ref={rootRef}>
@@ -51,7 +53,7 @@ export function ProfileMenu() {
       {open ? (
         <div className="profile-menu" role="menu">
           <div className="profile-menu-head">
-            <span className="profile-menu-name">{user?.name}</span>
+            <span className="profile-menu-name">{displayName}</span>
             <span className="profile-menu-email">{user?.email}</span>
           </div>
           <button

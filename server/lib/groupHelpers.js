@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { Group } from '../models/Group.js';
+import { capitalizeName } from './text.js';
 
 // Collapse extra spaces and trim. Non-strings become ''.
 export function clean(value) {
@@ -11,7 +12,7 @@ export function clean(value) {
 export function cleanMembers(input) {
   if (!Array.isArray(input)) return { error: 'Members must be a list of names.' };
 
-  const names = input.map(clean).filter(Boolean);
+  const names = input.map((value) => capitalizeName(clean(value))).filter(Boolean);
   if (names.length < 2) return { error: 'Add at least 2 members.' };
   if (names.length > 6) return { error: 'A group can have at most 6 members.' };
 

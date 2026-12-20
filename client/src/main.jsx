@@ -6,6 +6,7 @@ import { ErrorBoundary } from './components/ErrorBoundary.jsx';
 import { AuthProvider } from './lib/auth.jsx';
 import { PrefsProvider } from './lib/prefs.jsx';
 import './styles/base.css';
+import './styles/palettes.css';
 import './styles/auth.css';
 import './styles/app.css';
 

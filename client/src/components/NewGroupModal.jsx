@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Plus, X } from './Icons.jsx';
+import { capitalizeName, titleCase } from '../lib/text.js';
 
 const MAX_MEMBERS = 6; // includes "You" — the brief's 2–6 rule
 const MAX_OTHERS = MAX_MEMBERS - 1;
@@ -46,7 +47,7 @@ export function NewGroupModal({ open, onClose, onCreate, selfName }) {
   const atMax = members.length >= MAX_OTHERS;
 
   function addMember() {
-    const clean = draft.replace(/\s+/g, ' ').trim();
+    const clean = capitalizeName(draft);
     if (!clean) return;
 
     if (clean.length > 24) {
@@ -80,7 +81,7 @@ export function NewGroupModal({ open, onClose, onCreate, selfName }) {
     event.preventDefault();
     if (saving) return;
 
-    const cleanName = name.replace(/\s+/g, ' ').trim();
+    const cleanName = titleCase(name);
     if (!cleanName) {
       setError('Group name is required.');
       nameRef.current?.focus();

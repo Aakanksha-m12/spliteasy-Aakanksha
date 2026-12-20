@@ -242,7 +242,7 @@ export function GroupsPage() {
 
           {status === 'ready' ? (
             <OverviewStats summary={summary} />
-          ) : (
+          ) : status === 'loading' ? (
             <div className="ov-stats" aria-hidden="true">
               {[0, 1, 2].map((card) => (
                 <div className="stat" key={card}>
@@ -251,7 +251,7 @@ export function GroupsPage() {
                 </div>
               ))}
             </div>
-          )}
+          ) : null}
         </header>
 
         <section className="ledger" aria-label="Your groups" aria-busy={status === 'loading'}>

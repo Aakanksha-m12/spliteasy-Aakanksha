@@ -1,0 +1,253 @@
+/* ============================================================
+   SplitEasy — three-colour palettes
+   Every palette is exactly THREE colours per theme:
+     --c-page    the page / background
+     --c-ink     text, borders and solid buttons
+     --c-accent  the one bright pop (links, hero, focus, chips)
+   Every other token is a tint, shade or alpha of those three.
+   Cool page + warm accent, or warm page + cool accent.
+   Generated from the three source colours; do not hand-edit values.
+   ============================================================ */
+
+/* ---------- The three source colours per palette ---------- */
+
+/* Forest — Creme · deep forest · rose / brass */
+:root, :root[data-palette='forest'] {
+  --c-page: #f4efe4;
+  --c-ink: #1e3d2e;
+  --c-accent: #a82854;
+}
+:root[data-theme='dark'],
+:root[data-palette='forest'][data-theme='dark'] {
+  --c-page: #111814;
+  --c-ink: #e7e2d2;
+  --c-accent: #cfa96e;
+}
+
+/* Burgundy — Cosmic latte · mocha · burgundy / caramel */
+:root[data-palette='burgundy'] {
+  --c-page: #f3e8d8;
+  --c-ink: #33201b;
+  --c-accent: #8f1f3a;
+}
+:root[data-palette='burgundy'][data-theme='dark'] {
+  --c-page: #1a1112;
+  --c-ink: #f0e2d5;
+  --c-accent: #d19a6a;
+}
+
+/* Sage — Pale sage · muted forest · burnt amber */
+:root[data-palette='sage'] {
+  --c-page: #eef0e6;
+  --c-ink: #34473a;
+  --c-accent: #9a4c19;
+}
+:root[data-palette='sage'][data-theme='dark'] {
+  --c-page: #141a16;
+  --c-ink: #e4e9df;
+  --c-accent: #c3b27c;
+}
+
+/* Teal — Creme · deep teal · orange */
+:root[data-palette='teal'] {
+  --c-page: #f5f0e2;
+  --c-ink: #0f4a52;
+  --c-accent: #a94a12;
+}
+:root[data-palette='teal'][data-theme='dark'] {
+  --c-page: #0d1a1c;
+  --c-ink: #e2ebe7;
+  --c-accent: #dca56d;
+}
+
+/* Orchid — Creme · ink · orchid pink / lilac */
+:root[data-palette='orchid'] {
+  --c-page: #f7f2ea;
+  --c-ink: #231f2b;
+  --c-accent: #a5327c;
+}
+:root[data-palette='orchid'][data-theme='dark'] {
+  --c-page: #18131d;
+  --c-ink: #ece3ef;
+  --c-accent: #c4a5d8;
+}
+
+/* Vermilion — Bone · bottle green · vermilion / clay */
+:root[data-palette='vermilion'] {
+  --c-page: #f3efe2;
+  --c-ink: #123c2d;
+  --c-accent: #ad3510;
+}
+:root[data-palette='vermilion'][data-theme='dark'] {
+  --c-page: #111a15;
+  --c-ink: #e8e5d8;
+  --c-accent: #d98f6b;
+}
+
+/* Cobalt — Sand · terracotta · cobalt / clay */
+:root[data-palette='cobalt'] {
+  --c-page: #ece1cb;
+  --c-ink: #6b3419;
+  --c-accent: #274a9e;
+}
+:root[data-palette='cobalt'][data-theme='dark'] {
+  --c-page: #14161d;
+  --c-ink: #e7e5da;
+  --c-accent: #d8a47a;
+}
+
+/* Celadon — Celadon · indigo · gold / brass */
+:root[data-palette='celadon'] {
+  --c-page: #eaf0ea;
+  --c-ink: #1d2756;
+  --c-accent: #7d590d;
+}
+:root[data-palette='celadon'][data-theme='dark'] {
+  --c-page: #101526;
+  --c-ink: #e3ebe5;
+  --c-accent: #d3b878;
+}
+
+/* ---------- Light — derived from the three colours ---------- */
+:root {
+  --bg: var(--c-page);
+  --surface: color-mix(in srgb, var(--c-page) 55%, white);
+  --surface-2: color-mix(in srgb, var(--c-page) 95%, var(--c-ink));
+  --surface-3: color-mix(in srgb, var(--c-page) 92%, var(--c-ink));
+  --input-bg: color-mix(in srgb, var(--c-page) 58%, white);
+  --line: color-mix(in srgb, var(--c-page) 80%, var(--c-ink));
+  --line-strong: color-mix(in srgb, var(--c-ink) 70%, var(--c-page));
+  --ink: var(--c-ink);
+  --ink-2: color-mix(in srgb, var(--c-ink) 92%, var(--c-page));
+  --ink-3: color-mix(in srgb, var(--c-ink) 86%, var(--c-page));
+  --accent-ink: color-mix(in srgb, var(--c-accent) 86%, var(--c-ink));
+  --accent-tint: color-mix(in srgb, var(--c-page) 91%, var(--c-accent));
+  --primary-bg: var(--c-ink);
+  --primary-bg-hover: color-mix(in srgb, var(--c-ink) 86%, var(--c-accent));
+  --primary-ink: var(--c-page);
+  --hero-accent: var(--accent-ink);
+  --gold: var(--accent-ink);
+  --gold-soft: color-mix(in srgb, var(--c-accent) 55%, var(--c-page));
+  --pink: var(--accent-ink);
+  --pink-bg: var(--accent-tint);
+  --pink-soft: color-mix(in srgb, var(--c-accent) 55%, var(--c-page));
+  --green: var(--accent-ink);
+  --green-bg: var(--accent-tint);
+  --orange: var(--c-ink);
+  --orange-bg: color-mix(in srgb, var(--c-page) 91%, var(--c-ink));
+  --pill-bg: color-mix(in srgb, var(--c-page) 90%, var(--c-ink));
+  --pill-ink: color-mix(in srgb, var(--c-ink) 86%, var(--c-page));
+  --danger: var(--accent-ink);
+  --danger-bg: var(--accent-tint);
+  --focus: var(--accent-ink);
+  --backdrop: color-mix(in srgb, var(--c-ink) 55%, transparent);
+  --brand-dot-a: var(--accent-ink);
+  --brand-dot-b: var(--c-ink);
+  --tile-bg: var(--accent-tint);
+  --tile-ink: var(--accent-ink);
+  --t1: color-mix(in srgb, var(--c-page) 94%, var(--c-accent));
+  --t1-ink: var(--accent-ink);
+  --t2: color-mix(in srgb, var(--c-page) 92%, var(--c-ink));
+  --t2-ink: var(--c-ink);
+  --t3: color-mix(in srgb, var(--c-page) 89%, var(--c-accent));
+  --t3-ink: var(--accent-ink);
+  --t4: color-mix(in srgb, var(--c-page) 85%, var(--c-ink));
+  --t4-ink: var(--c-ink);
+  --t5: color-mix(in srgb, var(--c-page) 95%, var(--c-accent));
+  --t5-ink: var(--accent-ink);
+  --t6: color-mix(in srgb, color-mix(in srgb, var(--c-page) 94%, var(--c-ink)) 92%, var(--c-accent));
+  --t6-ink: var(--accent-ink);
+  --grid-line: color-mix(in srgb, var(--c-accent) 9%, transparent);
+  --profile-av-bg: var(--accent-ink);
+  --profile-av-ink: var(--c-page);
+  --toast-bg: var(--c-ink);
+  --toast-ink: var(--c-page);
+  --toast-action: color-mix(in srgb, var(--c-accent) 40%, white);
+  --auth-brand-bg: var(--c-ink);
+  --auth-brand-ink: var(--c-page);
+  --auth-brand-dot-a: color-mix(in srgb, var(--c-accent) 40%, var(--c-page));
+  --auth-brand-dot-b: color-mix(in srgb, var(--c-accent) 70%, var(--c-page));
+  --auth-orb-a: color-mix(in srgb, var(--c-page) 7%, transparent);
+  --auth-orb-b: color-mix(in srgb, var(--c-accent) 18%, transparent);
+  --auth-point-ink: var(--c-page);
+  --auth-point-bg: var(--c-page);
+  --auth-point-icon: var(--c-ink);
+  --auth-band-bg: var(--c-ink);
+  --auth-band-ink: var(--c-page);
+  --auth-band-dot-a: color-mix(in srgb, var(--c-accent) 40%, var(--c-page));
+  --auth-band-dot-b: color-mix(in srgb, var(--c-accent) 70%, var(--c-page));
+  --auth-band-orb: color-mix(in srgb, var(--c-accent) 24%, transparent);
+  color-scheme: light;
+}
+
+/* ---------- Dark — derived from the three colours ---------- */
+:root[data-theme='dark'] {
+  --bg: var(--c-page);
+  --surface: color-mix(in srgb, var(--c-page) 94%, var(--c-ink));
+  --surface-2: color-mix(in srgb, var(--c-page) 90%, var(--c-ink));
+  --surface-3: color-mix(in srgb, var(--c-page) 85%, var(--c-ink));
+  --input-bg: color-mix(in srgb, var(--c-page) 78%, black);
+  --line: color-mix(in srgb, var(--c-ink) 47%, var(--c-page));
+  --line-strong: color-mix(in srgb, var(--c-ink) 62%, var(--c-page));
+  --ink: var(--c-ink);
+  --ink-2: color-mix(in srgb, var(--c-ink) 84%, var(--c-page));
+  --ink-3: color-mix(in srgb, var(--c-ink) 72%, var(--c-page));
+  --accent-ink: color-mix(in srgb, var(--c-accent) 88%, var(--c-ink));
+  --accent-tint: color-mix(in srgb, var(--c-page) 80%, var(--c-accent));
+  --primary-bg: var(--c-ink);
+  --primary-bg-hover: color-mix(in srgb, var(--c-ink) 86%, var(--c-accent));
+  --primary-ink: var(--c-page);
+  --hero-accent: var(--accent-ink);
+  --gold: var(--accent-ink);
+  --gold-soft: color-mix(in srgb, var(--c-accent) 70%, var(--c-page));
+  --pink: var(--accent-ink);
+  --pink-bg: var(--accent-tint);
+  --pink-soft: color-mix(in srgb, var(--c-accent) 60%, var(--c-page));
+  --green: var(--accent-ink);
+  --green-bg: var(--accent-tint);
+  --orange: var(--c-ink);
+  --orange-bg: color-mix(in srgb, var(--c-page) 87%, var(--c-ink));
+  --pill-bg: color-mix(in srgb, var(--c-page) 87%, var(--c-ink));
+  --pill-ink: color-mix(in srgb, var(--c-ink) 84%, var(--c-page));
+  --danger: var(--accent-ink);
+  --danger-bg: var(--accent-tint);
+  --focus: var(--accent-ink);
+  --backdrop: color-mix(in srgb, black 74%, transparent);
+  --brand-dot-a: var(--accent-ink);
+  --brand-dot-b: var(--c-ink);
+  --tile-bg: var(--accent-tint);
+  --tile-ink: var(--accent-ink);
+  --t1: color-mix(in srgb, var(--c-page) 82%, var(--c-accent));
+  --t1-ink: var(--accent-ink);
+  --t2: color-mix(in srgb, var(--c-page) 91%, var(--c-ink));
+  --t2-ink: var(--c-ink);
+  --t3: color-mix(in srgb, var(--c-page) 74%, var(--c-accent));
+  --t3-ink: var(--accent-ink);
+  --t4: color-mix(in srgb, var(--c-page) 85%, var(--c-ink));
+  --t4-ink: var(--c-ink);
+  --t5: color-mix(in srgb, var(--c-page) 88%, var(--c-accent));
+  --t5-ink: var(--accent-ink);
+  --t6: color-mix(in srgb, color-mix(in srgb, var(--c-page) 88%, var(--c-ink)) 90%, var(--c-accent));
+  --t6-ink: var(--accent-ink);
+  --grid-line: color-mix(in srgb, var(--c-accent) 7%, transparent);
+  --profile-av-bg: var(--accent-ink);
+  --profile-av-ink: var(--c-page);
+  --toast-bg: var(--c-ink);
+  --toast-ink: var(--c-page);
+  --toast-action: color-mix(in srgb, var(--c-accent) 38%, var(--c-page));
+  --auth-brand-bg: color-mix(in srgb, var(--c-page) 84%, black);
+  --auth-brand-ink: var(--c-ink);
+  --auth-brand-dot-a: var(--accent-ink);
+  --auth-brand-dot-b: color-mix(in srgb, var(--c-accent) 55%, var(--c-ink));
+  --auth-orb-a: color-mix(in srgb, var(--c-accent) 8%, transparent);
+  --auth-orb-b: color-mix(in srgb, var(--c-accent) 12%, transparent);
+  --auth-point-ink: var(--c-ink);
+  --auth-point-bg: var(--c-ink);
+  --auth-point-icon: var(--c-page);
+  --auth-band-bg: color-mix(in srgb, var(--c-page) 88%, black);
+  --auth-band-ink: var(--c-ink);
+  --auth-band-dot-a: var(--accent-ink);
+  --auth-band-dot-b: color-mix(in srgb, var(--c-accent) 55%, var(--c-ink));
+  --auth-band-orb: color-mix(in srgb, var(--c-accent) 18%, transparent);
+  color-scheme: dark;
+}

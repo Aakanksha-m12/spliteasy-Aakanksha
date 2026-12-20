@@ -33,6 +33,15 @@ test('splitEvenly parts always add up to the total', () => {
   }
 });
 
+test('₹1,000 split three ways gives 333.34, 333.33, 333.33', () => {
+  const parts = splitEvenly(100000, ['aman', 'riya', 'karan']);
+  assert.deepEqual([...parts.values()], [33334, 33333, 33333]);
+  assert.deepEqual(
+    [...parts.values()].map((part) => formatAmount(part)),
+    ['₹333.34', '₹333.33', '₹333.33'],
+  );
+});
+
 test('computeBalances is paid minus share and always sums to zero', () => {
   const people = [
     { id: 'aman', name: 'Aman' },

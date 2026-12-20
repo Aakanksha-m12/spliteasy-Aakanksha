@@ -1,5 +1,6 @@
 import { memberId, toExpense, toPeople } from './adapters.js';
 import { computeBalances } from './balance.js';
+import { capitalizeName } from './text.js';
 
 /**
  * The logged-in user is a member of a group when their name is in the
@@ -20,7 +21,7 @@ export function findSelfId(members = [], user) {
 /** The name that represents the user inside a new group (2–24 chars). */
 export function selfNameForGroup(user) {
   const first = String(user?.name ?? '').trim().split(/\s+/)[0] || 'You';
-  return first.slice(0, 24);
+  return capitalizeName(first).slice(0, 24);
 }
 
 /** Your balance in one group, in paise. Positive = you get back, negative = you owe. */

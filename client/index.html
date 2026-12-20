@@ -20,7 +20,7 @@
       rel="stylesheet"
     />
     <script>
-      // Paint the right theme on the first frame, before React boots.
+      // Paint the right theme + palette on the first frame, before React boots.
       try {
         var saved = JSON.parse(localStorage.getItem('spliteasy.prefs.v1') || 'null');
         var theme =
@@ -29,7 +29,10 @@
             : window.matchMedia('(prefers-color-scheme: dark)').matches
               ? 'dark'
               : 'light';
+        var palettes = ['forest', 'burgundy', 'sage', 'teal', 'orchid', 'vermilion', 'cobalt', 'celadon'];
+        var palette = saved && palettes.indexOf(saved.palette) !== -1 ? saved.palette : 'forest';
         document.documentElement.dataset.theme = theme;
+        document.documentElement.dataset.palette = palette;
       } catch (e) {}
     </script>
   </head>

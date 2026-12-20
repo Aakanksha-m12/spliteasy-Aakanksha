@@ -2,16 +2,36 @@ import { Router } from 'express';
 import { Group } from '../models/Group.js';
 import { Expense } from '../models/Expense.js';
 import { clean, cleanMembers, ownedGroup } from '../lib/groupHelpers.js';
+import { capitalizeName, titleCase } from '../lib/text.js';
 
 export const groupsRouter = Router();
 
-// GET /api/groups — only my groups, newest first, with expense count and total.
+// GET /api/groups — only my groups, newest first, with expense count and total in paise.
 groupsRouter.get('/', async (req, res) => {
   const groups = await Group.aggregate([
     { $match: { owner: req.user._id } },
     { $sort: { createdAt: -1 } },
     { $lookup: { from: 'expenses', localField: '_id', foreignField: 'group', as: 'items' } },
-    { $addFields: { expenseCount: { $size: '$items' }, total: { $sum: '$items.amount' } } },
+    {
+      $addFields: {
+        expenseCount: { $size: '$items' },
+        totalPaise: {
+          $sum: {
+            $map: {
+              input: '$items',
+              as: 'item',
+              in: {
+                $cond: [
+                  { $ne: [{ $ifNull: ['$$item.amountPaise', null] }, null] },
+                  '$$item.amountPaise',
+                  { $round: [{ $multiply: [{ $ifNull: ['$$item.amount', 0] }, 100] }, 0] },
+                ],
+              },
+            },
+          },
+        },
+      },
+    },
     { $project: { items: 0 } },
   ]);
 
@@ -21,7 +41,7 @@ groupsRouter.get('/', async (req, res) => {
 // POST /api/groups
 groupsRouter.post('/', async (req, res) => {
   const body = req.body ?? {};
-  const name = clean(body.name);
+  const name = titleCase(clean(body.name));
 
   if (!name) return res.status(400).json({ error: 'Group name is required.' });
   if (name.length > 40) return res.status(400).json({ error: 'Group name cannot be longer than 40 characters.' });
@@ -38,7 +58,7 @@ groupsRouter.post('/:id/members', async (req, res) => {
   const group = await ownedGroup(req, res);
   if (!group) return;
 
-  const name = clean(req.body?.name);
+  const name = capitalizeName(clean(req.body?.name));
   if (!name) return res.status(400).json({ error: 'Member name is required.' });
   if (name.length > 24) return res.status(400).json({ error: 'Member names cannot be longer than 24 characters.' });
   if (group.members.length >= 6) return res.status(400).json({ error: 'A group can have at most 6 members.' });

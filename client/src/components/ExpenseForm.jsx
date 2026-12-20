@@ -1,214 +1,347 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Avatar } from './Avatar.jsx';
-import { Check } from './Icons.jsx';
-import { formatAmount, MAX_AMOUNT, parseAmount } from '../lib/money.js';
+import { SelectMenu } from './SelectMenu.jsx';
+import { formatAmount, MAX_AMOUNT, parseAmount, splitEvenly } from '../lib/money.js';
+import { titleCase } from '../lib/text.js';
 
-export function ExpenseForm({ people, onAdd, autoFocus = false }) {
+function defaultPayer(people, selfId) {
+  if (selfId && people.some((person) => person.id === selfId)) return selfId;
+  return people[0]?.id ?? '';
+}
+
+export function ExpenseForm({
+  people,
+  selfId = null,
+  onAdd,
+  onSaved = null,
+  autoFocus = false,
+  showHeading = true,
+}) {
   const [desc, setDesc] = useState('');
   const [amount, setAmount] = useState('');
-  const [paidBy, setPaidBy] = useState(people[0]?.id ?? '');
+  const [paidBy, setPaidBy] = useState(() => defaultPayer(people, selfId));
   const [sharedBy, setSharedBy] = useState(() => people.map((person) => person.id));
+  const [submitted, setSubmitted] = useState(false);
+  const [errors, setErrors] = useState({});
+  const [formError, setFormError] = useState('');
+  const [saving, setSaving] = useState(false);
   const descRef = useRef(null);
+  const amountRef = useRef(null);
+  const firstCheckRef = useRef(null);
   const sectionRef = useRef(null);
   const prevPeopleRef = useRef(people.map((person) => person.id));
-  const [error, setError] = useState('');
-  const [saving, setSaving] = useState(false);
+
   const peopleKey = people.map((person) => person.id).join('|');
   const paise = parseAmount(amount);
+
+  const orderedIds = useMemo(
+    () => people.filter((person) => sharedBy.includes(person.id)).map((person) => person.id),
+    [people, sharedBy],
+  );
+  const parts = paise && orderedIds.length ? splitEvenly(paise, orderedIds) : null;
+
   let splitPreview = '';
-  if (paise && sharedBy.length) {
-    const count = sharedBy.length;
-    const low = Math.floor(paise / count);
-    const high = Math.ceil(paise / count);
+  if (paise && orderedIds.length) {
+    const values = orderedIds.map((id) => parts.get(id));
+    const low = Math.min(...values);
+    const high = Math.max(...values);
+    const count = orderedIds.length;
+
     if (count === 1) {
-      splitPreview = `${formatAmount(paise)} stays with one person — nobody else is splitting it.`;
+      splitPreview = `${formatAmount(paise)} is just for ${people.find((person) => person.id === orderedIds[0])?.name ?? 'one person'}.`;
     } else if (low === high) {
       splitPreview = `${formatAmount(paise)} ÷ ${count} people = ${formatAmount(low)} each`;
     } else {
-      splitPreview = `${formatAmount(paise)} ÷ ${count} people = ${formatAmount(low)}–${formatAmount(high)} each`;
+      splitPreview = `${formatAmount(paise)} ÷ ${count} people = ${formatAmount(low)}–${formatAmount(high)} each — exact shares are listed beside each name.`;
     }
   }
 
-  // Coming from the "+" button on the overview: scroll the composer into view and focus it.
+  // Focus the description as soon as the form appears (used by the drawer).
   useEffect(() => {
     if (!autoFocus) return undefined;
-    const timer = setTimeout(() => {
-      sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      descRef.current?.focus();
-    }, 120);
+    const timer = setTimeout(() => descRef.current?.focus(), 80);
     return () => clearTimeout(timer);
   }, [autoFocus]);
 
   // Keep the draft in step with the group: drop people who left, include people who joined,
-  // and respect anyone the user deliberately unchecked.
+  // and respect anyone the user deliberately unticked.
   useEffect(() => {
     const ids = people.map((person) => person.id);
     const previous = prevPeopleRef.current;
 
     setSharedBy((current) => {
       const known = new Set(current);
-      const next = ids.filter((id) => known.has(id) || !previous.includes(id));
-      return next.length ? next : ids;
+      return ids.filter((id) => known.has(id) || !previous.includes(id));
     });
 
     prevPeopleRef.current = ids;
-    setPaidBy((current) => (ids.includes(current) ? current : (people[0]?.id ?? '')));
+    setPaidBy((current) => {
+      if (ids.includes(current)) return current;
+      if (selfId && ids.includes(selfId)) return selfId;
+      return ids[0] ?? '';
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [peopleKey]);
+  }, [peopleKey, selfId]);
+
+  function validate(overrides = {}) {
+    const next = {};
+    const nextDesc = overrides.desc ?? desc;
+    const nextAmount = overrides.amount ?? amount;
+    const nextPaidBy = overrides.paidBy ?? paidBy;
+    const nextSharedBy = overrides.sharedBy ?? sharedBy;
+
+    const cleanDesc = titleCase(nextDesc);
+    if (!cleanDesc) next.desc = 'Give this expense a name first.';
+    else if (cleanDesc.length > 60) next.desc = 'Keep the name under 60 characters.';
+
+    const nextPaise = parseAmount(nextAmount);
+    if (!nextPaise) {
+      const rupees = Number(String(nextAmount).replace(/,/g, ''));
+      next.amount =
+        rupees > MAX_AMOUNT / 100
+          ? 'That is over ₹10,00,000 — split it into smaller expenses.'
+          : 'How much was it? Add an amount above ₹0.';
+    }
+
+    if (!people.some((person) => person.id === nextPaidBy)) {
+      next.paidBy = 'Pick who paid.';
+    }
+
+    if (!nextSharedBy.length) {
+      next.sharedBy = 'Pick at least one person to share it.';
+    }
+
+    return next;
+  }
+
+  function clearError(field) {
+    setErrors((current) => (current[field] ? { ...current, [field]: '' } : current));
+    if (formError) setFormError('');
+  }
+
+  function revalidateOnBlur(field, overrides) {
+    if (!submitted) return;
+    const next = validate(overrides);
+    setErrors((current) => ({ ...current, [field]: next[field] ?? '' }));
+  }
 
   function toggle(person) {
-    const isOn = sharedBy.includes(person.id);
-    if (isOn && sharedBy.length === 1) {
-      setError('At least one person has to share this expense.');
-      return;
+    const next = sharedBy.includes(person.id)
+      ? sharedBy.filter((id) => id !== person.id)
+      : [...sharedBy, person.id];
+    setSharedBy(next);
+    if (submitted) {
+      const nextErrors = validate({ sharedBy: next });
+      setErrors((current) => ({ ...current, sharedBy: nextErrors.sharedBy ?? '' }));
+    } else {
+      clearError('sharedBy');
     }
-    setError('');
-    setSharedBy(isOn ? sharedBy.filter((id) => id !== person.id) : [...sharedBy, person.id]);
   }
 
   function handleAmount(event) {
     const next = event.target.value.replace(/,/g, '').trim();
     if (next === '' || /^\d{0,7}(\.\d{0,2})?$/.test(next)) {
       setAmount(next);
-      setError('');
+      clearError('amount');
     }
   }
 
   async function submit(event) {
     event.preventDefault();
+    if (saving) return;
 
-    const cleanDesc = desc.trim();
-    if (!cleanDesc) {
-      setError('Give this expense a name first.');
+    setSubmitted(true);
+    setFormError('');
+    const nextErrors = validate();
+    setErrors(nextErrors);
+
+    if (nextErrors.desc) {
       descRef.current?.focus();
       return;
     }
-
-    const paise = parseAmount(amount);
-    if (!paise) {
-      const rupees = Number(amount.replace(/,/g, ''));
-      setError(
-        rupees > MAX_AMOUNT / 100
-          ? 'That is over ₹10,00,000 — split it into smaller expenses.'
-          : 'How much was it? Add an amount above ₹0.',
-      );
+    if (nextErrors.amount) {
+      amountRef.current?.focus();
+      return;
+    }
+    if (nextErrors.paidBy) {
+      return;
+    }
+    if (nextErrors.sharedBy) {
+      firstCheckRef.current?.focus();
       return;
     }
 
-    if (!sharedBy.length) {
-      setError('Pick at least one person to share it.');
-      return;
-    }
-
+    const cleanDesc = titleCase(desc).slice(0, 60);
     const ordered = people
       .filter((person) => sharedBy.includes(person.id))
       .map((person) => person.id);
 
     setSaving(true);
-    const saved = await onAdd({
-      desc: cleanDesc.slice(0, 60),
+    const result = await onAdd({
+      desc: cleanDesc,
       amount: paise,
       paidBy,
       sharedBy: ordered,
     });
     setSaving(false);
 
-    if (!saved) return;
+    const saved = result === true || result?.ok === true;
+    if (!saved) {
+      if (result && typeof result === 'object' && result.error) setFormError(result.error);
+      return;
+    }
 
     setDesc('');
     setAmount('');
-    setError('');
+    setErrors({});
+    setFormError('');
+    setSubmitted(false);
     descRef.current?.focus();
+    onSaved?.();
   }
 
+  const payerOptions = people.map((person) => ({
+    value: person.id,
+    label: person.name,
+    person,
+  }));
+
   return (
-    <section className="panel composer" aria-label="Add an expense" ref={sectionRef}>
-      <div className="panel-head">
-        <h2 className="panel-title">Add an expense</h2>
-      </div>
+    <section
+      className={`composer${showHeading ? ' panel' : ''}`}
+      aria-label="Add an expense"
+      ref={sectionRef}
+    >
+      {showHeading ? (
+        <div className="panel-head">
+          <h2 className="panel-title">Add an expense</h2>
+        </div>
+      ) : null}
 
       <form onSubmit={submit} noValidate>
-        <label className="field">
-          <span>What was it for?</span>
+        <div className="field">
+          <label className="field-label" htmlFor="expense-desc">
+            What was it for?
+          </label>
           <input
+            id="expense-desc"
             ref={descRef}
             value={desc}
             onChange={(event) => {
               setDesc(event.target.value);
-              if (error) setError('');
+              clearError('desc');
             }}
+            onBlur={() => revalidateOnBlur('desc', { desc })}
             placeholder="Dinner, cab, groceries…"
             maxLength={60}
             autoComplete="off"
+            aria-invalid={Boolean(errors.desc)}
+            aria-describedby={errors.desc ? 'expense-desc-error' : undefined}
           />
-        </label>
+          {errors.desc ? (
+            <p className="field-error" id="expense-desc-error" role="alert">
+              {errors.desc}
+            </p>
+          ) : null}
+        </div>
 
         <div className="row2">
-          <label className="field">
-            <span>How much?</span>
+          <div className="field">
+            <label className="field-label" htmlFor="expense-amount">
+              How much?
+            </label>
             <div className="money">
               <span aria-hidden="true">₹</span>
               <input
+                id="expense-amount"
+                ref={amountRef}
                 value={amount}
                 onChange={handleAmount}
+                onBlur={() => revalidateOnBlur('amount', { amount })}
                 inputMode="decimal"
                 placeholder="0"
-                aria-label="Amount in rupees"
                 autoComplete="off"
+                aria-invalid={Boolean(errors.amount)}
+                aria-describedby={errors.amount ? 'expense-amount-error' : undefined}
               />
             </div>
-          </label>
+            {errors.amount ? (
+              <p className="field-error" id="expense-amount-error" role="alert">
+                {errors.amount}
+              </p>
+            ) : null}
+          </div>
 
-          <label className="field">
-            <span>Who paid?</span>
-            <select value={paidBy} onChange={(event) => setPaidBy(event.target.value)}>
-              {people.map((person) => (
-                <option key={person.id} value={person.id}>
-                  {person.name}
-                </option>
-              ))}
-            </select>
-          </label>
+          <div className="field">
+            <span className="field-label" id="expense-paidby-label">
+              Who paid?
+            </span>
+            <SelectMenu
+              id="expense-paidby"
+              labelledBy="expense-paidby-label"
+              options={payerOptions}
+              value={paidBy}
+              onChange={(next) => {
+                setPaidBy(next);
+                clearError('paidBy');
+              }}
+              placeholder="Pick a person"
+            />
+            {errors.paidBy ? (
+              <p className="field-error" role="alert">
+                {errors.paidBy}
+              </p>
+            ) : null}
+          </div>
         </div>
 
-        <div className="field">
-          <span>Who’s splitting it?</span>
-          <div className="share-chips">
-            {people.map((person) => {
+        <fieldset className="field split-field">
+          <legend className="field-label">Who’s splitting it?</legend>
+          <ul className="split-list">
+            {people.map((person, index) => {
               const on = sharedBy.includes(person.id);
+              const share = on && parts ? parts.get(person.id) : null;
               return (
-                <button
-                  type="button"
-                  key={person.id}
-                  className={on ? 'share on' : 'share'}
-                  aria-pressed={on}
-                  onClick={() => toggle(person)}
-                >
-                  <Avatar person={person} />
-                  {person.name}
-                  {on ? (
-                    <span className="tick">
-                      <Check size={8} />
+                <li key={person.id}>
+                  <label className={`split-item${on ? ' on' : ''}`}>
+                    <input
+                      ref={index === 0 ? firstCheckRef : undefined}
+                      type="checkbox"
+                      checked={on}
+                      onChange={() => toggle(person)}
+                    />
+                    <Avatar person={person} />
+                    <span className="split-name">
+                      {person.name}
+                      {person.id === selfId ? <span className="you-tag">You</span> : null}
                     </span>
-                  ) : null}
-                </button>
+                    <span className={`split-share${on ? ' on' : ''}`}>
+                      {on ? (share != null ? formatAmount(share) : 'Included') : 'Not splitting'}
+                    </span>
+                  </label>
+                </li>
               );
             })}
-          </div>
-          <p className="hint">
-            Everyone’s included to start. Tap a name to leave them out — the cost is split evenly among
-            whoever stays selected.
+          </ul>
+          {errors.sharedBy ? (
+            <p className="field-error" id="expense-split-error" role="alert">
+              {errors.sharedBy}
+            </p>
+          ) : null}
+          <p className="hint" id="expense-split-hint">
+            Everyone’s included to start. Untick anyone who shouldn’t share — the cost is split evenly
+            among whoever stays ticked.
           </p>
           {splitPreview ? (
             <p className="split-preview" aria-live="polite">
               {splitPreview}
             </p>
           ) : null}
-        </div>
+        </fieldset>
 
-        {error ? (
+        {formError ? (
           <p className="form-error" role="alert">
-            {error}
+            {formError}
           </p>
         ) : null}
 

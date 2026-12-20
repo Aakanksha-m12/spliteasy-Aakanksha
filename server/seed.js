@@ -49,7 +49,7 @@ await Expense.create([
   {
     group: group._id,
     description: 'Dinner at Thalassa',
-    amount: 900,
+    amountPaise: 90000,
     paidBy: 'Aman',
     sharedBy: group.members,
     date: new Date(Date.now() - 24 * 60 * 60 * 1000),
@@ -57,7 +57,7 @@ await Expense.create([
   {
     group: group._id,
     description: 'Snacks & coffee',
-    amount: 300,
+    amountPaise: 30000,
     paidBy: 'Riya',
     sharedBy: group.members,
     date: new Date(),

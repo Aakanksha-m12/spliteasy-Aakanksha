@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Brand } from './Brand.jsx';
+import { PalettePicker } from './PalettePicker.jsx';
 import { ProfileMenu } from './ProfileMenu.jsx';
 import { ThemeToggle } from './ThemeToggle.jsx';
 
@@ -19,6 +20,7 @@ export function AppHeader() {
 
       <div className="top-actions">
         <ThemeToggle />
+        <PalettePicker />
         <ProfileMenu />
       </div>
     </header>

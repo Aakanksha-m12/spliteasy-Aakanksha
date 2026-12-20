@@ -1,35 +1,46 @@
 import { formatAmount } from '../lib/money.js';
 
-export function SettleUp({ payments, hasExpenses }) {
-  if (!hasExpenses) return null;
-
+export function SettleUp({ payments, hasExpenses, onMarkPaid }) {
   const count = payments.length;
+  const note = !hasExpenses
+    ? 'nothing to settle yet'
+    : count === 0
+      ? 'Everyone’s settled up'
+      : `${count} payment${count === 1 ? '' : 's'} settle${count === 1 ? 's' : ''} everything`;
 
   return (
     <section className="panel settle-panel" aria-label="Settle up">
       <div className="panel-head">
         <h2 className="panel-title">Settle up</h2>
-        <span className="panel-note">
-          {count === 0 ? 'everyone is even' : `${count} payment${count === 1 ? '' : 's'} and everyone is square`}
-        </span>
+        <span className="panel-note">{note}</span>
       </div>
 
-      {count === 0 ? (
-        <p className="settle-even">Nobody owes anything here. Everyone is square.</p>
+      {!hasExpenses ? (
+        <p className="settle-even">Add an expense and any payments between people will show up here.</p>
+      ) : count === 0 ? (
+        <p className="settle-even">Nobody owes anything here. Everyone’s settled up.</p>
       ) : (
         <>
-          <div className="settle-grid">
+          <ul className="settle-grid">
             {payments.map((payment, index) => (
-              <div className="settle-row" key={`${payment.from}-${payment.to}-${index}`}>
+              <li className="settle-row" key={`${payment.from}-${payment.to}-${payment.amount}-${index}`}>
                 <span className="settle-who">
                   <b>{payment.from}</b> pays <b>{payment.to}</b>
                 </span>
                 <span className="settle-amt">{formatAmount(payment.amount)}</span>
-              </div>
+                <button
+                  type="button"
+                  className="btn btn-settle btn-sm settle-mark"
+                  onClick={() => onMarkPaid?.(payment)}
+                  aria-label={`Mark ${payment.from} paying ${payment.to} ${formatAmount(payment.amount)} as paid`}
+                >
+                  Mark paid
+                </button>
+              </li>
             ))}
-          </div>
+          </ul>
           <p className="panel-foot">
-            Pay these amounts directly between yourselves — once that’s done, nobody owes anybody.
+            Pay these amounts directly between yourselves. Tap “Mark paid” once you’ve sent the money.
           </p>
         </>
       )}

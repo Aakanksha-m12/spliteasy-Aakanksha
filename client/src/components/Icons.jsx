@@ -255,10 +255,20 @@ export function X({ size = 16 }) {
   );
 }
 
-export function ChevronDown({ size = 12 }) {
+export function ChevronDown({ size = 12, ...rest }) {
   return (
-    <Svg size={size} strokeWidth="2">
+    <Svg size={size} strokeWidth="2" {...rest}>
       <path d="m6 9 6 6 6-6" />
+    </Svg>
+  );
+}
+
+export function MoreHorizontal({ size = 18 }) {
+  return (
+    <Svg size={size} strokeWidth="2.2">
+      <circle cx="5" cy="12" r="1.3" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none" />
+      <circle cx="19" cy="12" r="1.3" fill="currentColor" stroke="none" />
     </Svg>
   );
 }

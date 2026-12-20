@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Avatar } from './Avatar.jsx';
 import { Plus } from './Icons.jsx';
+import { capitalizeName } from '../lib/text.js';
 
 /**
  * Member chips + the stretch-goal "add a member" form.
@@ -28,7 +29,7 @@ export function MemberChips({ people, maxPeople = 6, onAdd, selfId = null }) {
     event.preventDefault();
     if (saving) return;
 
-    const clean = name.replace(/\s+/g, ' ').trim();
+    const clean = capitalizeName(name);
     if (!clean) return;
 
     if (people.some((person) => person.name.toLowerCase() === clean.toLowerCase())) {

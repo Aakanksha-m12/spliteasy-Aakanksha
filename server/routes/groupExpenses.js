@@ -2,17 +2,12 @@ import { Router } from 'express';
 import mongoose from 'mongoose';
 import { Expense } from '../models/Expense.js';
 import { clean, ownedGroup } from '../lib/groupHelpers.js';
+import { resolveAmountPaise, serializeExpense } from '../lib/money.js';
+import { titleCase } from '../lib/text.js';
 
 // mergeParams lets this router read :id from the path it is mounted on
 // (/api/groups/:id/expenses).
 export const groupExpensesRouter = Router({ mergeParams: true });
-
-function checkAmount(amount) {
-  if (typeof amount !== 'number' || !Number.isFinite(amount)) return 'Amount must be a number.';
-  if (amount <= 0) return 'Amount must be greater than 0.';
-  if (amount > 1000000) return 'Amount cannot be more than 10,00,000.';
-  return null;
-}
 
 // lowercase name -> the name as stored in the group, e.g. "aman" -> "Aman".
 function memberMap(group) {
@@ -24,8 +19,10 @@ groupExpensesRouter.get('/', async (req, res) => {
   const group = await ownedGroup(req, res);
   if (!group) return;
 
-  const expenses = await Expense.find({ group: group._id }).sort({ date: -1, _id: -1 });
-  res.json(expenses);
+  const expenses = await Expense.find({ group: group._id })
+    .select('+amount')
+    .sort({ date: -1, _id: -1 });
+  res.json(expenses.map(serializeExpense));
 });
 
 // POST /api/groups/:id/expenses
@@ -36,11 +33,14 @@ groupExpensesRouter.post('/', async (req, res) => {
   const body = req.body ?? {};
   const canonical = memberMap(group);
 
-  const description = clean(body.description);
+  const description = titleCase(clean(body.description));
   if (!description) return res.status(400).json({ error: 'Description is required.' });
+  if (description.length > 80) {
+    return res.status(400).json({ error: 'Description cannot be longer than 80 characters.' });
+  }
 
-  const amountError = checkAmount(body.amount);
-  if (amountError) return res.status(400).json({ error: amountError });
+  const amount = resolveAmountPaise(body);
+  if (amount.error) return res.status(400).json({ error: amount.error });
 
   const paidBy = clean(body.paidBy);
   if (!paidBy) return res.status(400).json({ error: 'Paid by is required.' });
@@ -66,13 +66,13 @@ groupExpensesRouter.post('/', async (req, res) => {
   const expense = await Expense.create({
     group: group._id,
     description,
-    amount: body.amount,
+    amountPaise: amount.value,
     paidBy: canonical.get(paidBy.toLowerCase()),
     sharedBy: [...new Set(names.map((name) => canonical.get(name.toLowerCase())))],
     date,
   });
 
-  res.status(201).json(expense);
+  res.status(201).json(serializeExpense(expense));
 });
 
 // PUT /api/groups/:id/expenses/:expenseId
@@ -86,22 +86,26 @@ groupExpensesRouter.put('/:expenseId', async (req, res) => {
   }
 
   // The expense must belong to THIS group, otherwise it is not found.
-  const expense = await Expense.findOne({ _id: expenseId, group: group._id });
+  const expense = await Expense.findOne({ _id: expenseId, group: group._id }).select('+amount');
   if (!expense) return res.status(404).json({ error: 'Expense not found.' });
 
   const body = req.body ?? {};
   const canonical = memberMap(group);
 
   if (body.description !== undefined) {
-    const description = clean(body.description);
+    const description = titleCase(clean(body.description));
     if (!description) return res.status(400).json({ error: 'Description is required.' });
+    if (description.length > 80) {
+      return res.status(400).json({ error: 'Description cannot be longer than 80 characters.' });
+    }
     expense.description = description;
   }
 
-  if (body.amount !== undefined) {
-    const amountError = checkAmount(body.amount);
-    if (amountError) return res.status(400).json({ error: amountError });
-    expense.amount = body.amount;
+  if (body.amountPaise !== undefined || body.amount !== undefined) {
+    const amount = resolveAmountPaise(body);
+    if (amount.error) return res.status(400).json({ error: amount.error });
+    expense.amountPaise = amount.value;
+    expense.set('amount', undefined); // drop any legacy decimal value once upgraded
   }
 
   if (body.paidBy !== undefined) {
@@ -131,8 +135,16 @@ groupExpensesRouter.put('/:expenseId', async (req, res) => {
     expense.date = date;
   }
 
+  // A legacy document may only have the old decimal `amount`. Upgrade it in place
+  // before saving so schema validation on amountPaise passes.
+  if (!Number.isInteger(expense.amountPaise)) {
+    const legacy = Number(expense.get('amount') ?? 0);
+    expense.amountPaise = Number.isFinite(legacy) ? Math.round(legacy * 100) : 0;
+    expense.set('amount', undefined);
+  }
+
   await expense.save();
-  res.json(expense);
+  res.json(serializeExpense(expense));
 });
 
 // DELETE /api/groups/:id/expenses/:expenseId
@@ -145,8 +157,8 @@ groupExpensesRouter.delete('/:expenseId', async (req, res) => {
     return res.status(404).json({ error: 'Expense not found.' });
   }
 
-  const expense = await Expense.findOneAndDelete({ _id: expenseId, group: group._id });
+  const expense = await Expense.findOneAndDelete({ _id: expenseId, group: group._id }).select('+amount');
   if (!expense) return res.status(404).json({ error: 'Expense not found.' });
 
-  res.json(expense);
+  res.json(serializeExpense(expense));
 });

@@ -5,6 +5,7 @@ import { User } from '../models/User.js';
 import { requireAuth } from '../middleware/auth.js';
 import { loginLimiter, registerLimiter } from '../middleware/rateLimit.js';
 import { passwordError } from '../lib/passwordRules.js';
+import { titleCase } from '../lib/text.js';
 
 export const authRouter = Router();
 
@@ -22,7 +23,11 @@ function clean(value) {
 
 // The only user shape that ever leaves the server.
 function publicUser(user) {
-  return { id: user._id.toString(), name: user.name, email: user.email };
+  return {
+    id: user._id.toString(),
+    name: titleCase(user.name, { smallWords: false }),
+    email: user.email,
+  };
 }
 
 function signToken(user) {
@@ -35,7 +40,7 @@ function signToken(user) {
 // POST /api/auth/register
 authRouter.post('/register', registerLimiter, async (req, res) => {
   const body = req.body ?? {};
-  const name = clean(body.name);
+  const name = titleCase(clean(body.name), { smallWords: false });
   const email = String(body.email ?? '').trim().toLowerCase();
   const password = typeof body.password === 'string' ? body.password : '';
 
