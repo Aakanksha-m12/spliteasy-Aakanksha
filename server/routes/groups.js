@@ -3,6 +3,7 @@ import { Group } from '../models/Group.js';
 import { Expense } from '../models/Expense.js';
 import { clean, cleanMembers, ownedGroup } from '../lib/groupHelpers.js';
 import { capitalizeName, titleCase } from '../lib/text.js';
+import { calculateSettlements } from '../lib/settlements.js';
 
 export const groupsRouter = Router();
 
@@ -36,6 +37,19 @@ groupsRouter.get('/', async (req, res) => {
   ]);
 
   res.json(groups);
+});
+
+
+// GET /api/groups/:id/settlements
+// Returns total, share per person, each member's balance, and who pays whom.
+groupsRouter.get('/:id/settlements', async (req, res) => {
+  const group = await ownedGroup(req, res);
+  if (!group) return; // ownedGroup already sent 404 for missing / someone else's group
+
+  // .select('+amount') lets legacy docs (stored as rupee `amount`) be read too.
+  const expenses = await Expense.find({ group: group._id }).select('+amount');
+
+  res.json(calculateSettlements(group.members, expenses));
 });
 
 // POST /api/groups

@@ -13,7 +13,13 @@ import { SettleUp } from '../components/SettleUp.jsx';
 import { SummaryCard } from '../components/SummaryCard.jsx';
 import { Toast } from '../components/Toast.jsx';
 import { api } from '../lib/api.js';
-import { toApiExpense, toExpense, toGroup, toPeople } from '../lib/adapters.js';
+import {
+  toApiExpense,
+  toExpense,
+  toGroup,
+  toPeople,
+  toSettlementPayments,
+} from '../lib/adapters.js';
 import { useAuth } from '../lib/auth.jsx';
 import { buildSettlements, computeBalances } from '../lib/balance.js';
 import { formatAmount } from '../lib/money.js';
@@ -35,6 +41,10 @@ export function GroupPage() {
   const [expenses, setExpenses] = useState([]);
   const [status, setStatus] = useState('loading'); // loading | ready | error | missing
   const [loadError, setLoadError] = useState('');
+  const [settlementStatus, setSettlementStatus] = useState('loading'); // loading | ready | error
+  const [settlementError, setSettlementError] = useState('');
+  const [serverPayments, setServerPayments] = useState([]);
+  const settlementSeq = useRef(0);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -51,6 +61,27 @@ export function GroupPage() {
   useEffect(() => {
     if (addFromQuery) setDrawerOpen(true);
   }, [addFromQuery]);
+
+  const refreshSettlements = useCallback(async () => {
+    // Sequence guard: ignore an older response if a newer refresh was started.
+    const seq = settlementSeq.current + 1;
+    settlementSeq.current = seq;
+
+    setSettlementStatus('loading');
+    setSettlementError('');
+
+    try {
+      const doc = await api.groups.settlements(groupId);
+      if (settlementSeq.current !== seq) return;
+      setServerPayments(toSettlementPayments(doc));
+      setSettlementStatus('ready');
+    } catch (error) {
+      if (settlementSeq.current !== seq) return;
+      if (error.status === 401) return; // AuthProvider is redirecting to /login
+      setSettlementError(error.message);
+      setSettlementStatus('error');
+    }
+  }, [groupId]);
 
   const load = useCallback(async () => {
     setStatus('loading');
@@ -74,6 +105,7 @@ export function GroupPage() {
       setGroup(found);
       setExpenses(expenseDocs.map((doc) => toExpense(doc, byName)));
       setStatus('ready');
+      refreshSettlements();
     } catch (error) {
       if (error.status === 401) return; // AuthProvider is redirecting to /login
       if (error.status === 404) {
@@ -83,7 +115,7 @@ export function GroupPage() {
       setLoadError(error.message);
       setStatus('error');
     }
-  }, [groupId]);
+  }, [groupId, refreshSettlements]);
 
   useEffect(() => {
     load();
@@ -92,11 +124,15 @@ export function GroupPage() {
   const people = useMemo(() => toPeople(group?.members ?? []), [group]);
   const selfId = useMemo(() => findSelfId(group?.members ?? [], user), [group, user]);
   const { total, rows } = useMemo(() => computeBalances(people, expenses), [people, expenses]);
-  const allPayments = useMemo(() => buildSettlements(rows), [rows]);
+  const computedPayments = useMemo(() => buildSettlements(rows), [rows]);
   const paidSet = useMemo(() => new Set(paidKeys), [paidKeys]);
+
+  // Server result is the source of truth once ready; client-computed payments
+  // keep the summary strip instant while loading or if the request fails.
+  const paymentsSource = settlementStatus === 'ready' ? serverPayments : computedPayments;
   const outstandingPayments = useMemo(
-    () => allPayments.filter((payment) => !paidSet.has(paymentKey(payment))),
-    [allPayments, paidSet],
+    () => paymentsSource.filter((payment) => !paidSet.has(paymentKey(payment))),
+    [paymentsSource, paidSet],
   );
   const peopleById = useMemo(() => new Map(people.map((person) => [person.id, person])), [people]);
   const peopleByName = useMemo(
@@ -171,6 +207,7 @@ export function GroupPage() {
     try {
       const doc = await api.groups.expenses.create(groupId, toApiExpense(payload, peopleById));
       setExpenses((current) => [toExpense(doc, peopleByName), ...current]);
+      refreshSettlements();
       return { ok: true };
     } catch (error) {
       notify(error.message);
@@ -207,11 +244,13 @@ export function GroupPage() {
     }
 
     setExpenses((current) => current.filter((item) => item.id !== expense.id));
+    refreshSettlements();
 
     notify(`Deleted “${expense.desc}”.`, async () => {
       try {
         const doc = await api.groups.expenses.create(groupId, toApiExpense(expense, peopleById));
         setExpenses((current) => [toExpense(doc, peopleByName), ...current]);
+        refreshSettlements();
       } catch (error) {
         notify(error.message);
       }
@@ -414,6 +453,9 @@ export function GroupPage() {
             <div className="gp-area-settle" ref={settleRef}>
               <SettleUp
                 payments={outstandingPayments}
+                status={settlementStatus}
+                error={settlementError}
+                onRetry={refreshSettlements}
                 hasExpenses={expenses.length > 0}
                 onMarkPaid={markPaid}
               />

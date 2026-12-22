@@ -85,6 +85,7 @@ export const api = {
         method: 'POST',
         body: JSON.stringify({ name }),
       }),
+    settlements: (groupId) => request(`/api/groups/${groupId}/settlements`),
     expenses: {
       list: (groupId) => request(`/api/groups/${groupId}/expenses`),
       create: (groupId, expense) =>

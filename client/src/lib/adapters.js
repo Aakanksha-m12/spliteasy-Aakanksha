@@ -67,3 +67,17 @@ export function toGroup(doc) {
     createdAt: new Date(doc.createdAt ?? Date.now()).getTime(),
   };
 }
+
+/**
+ * Server settlement payments use `amountPaise`; the UI's SettleUp, formatAmount
+ * and paid-payment keys all work in whole paise as `amount`.
+ * Names are capitalised so "zoya" from older group docs shows as "Zoya" and
+ * matches the keys already saved in localStorage.
+ */
+export function toSettlementPayments(doc) {
+  return (doc?.payments ?? []).map((payment) => ({
+    from: capitalizeName(payment.from),
+    to: capitalizeName(payment.to),
+    amount: payment.amountPaise,
+  }));
+}

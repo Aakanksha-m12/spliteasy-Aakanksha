@@ -1153,6 +1153,25 @@
   color: var(--ink-2);
 }
 
+.settle-loading {
+  display: grid;
+  gap: 12px;
+}
+
+.settle-loading .skel {
+  display: block;
+  width: 100%;
+  height: 62px;
+  border-radius: 14px;
+}
+
+.settle-error {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+
+
 /* Quick-add row */
 .quick-add {
   margin: 0 0 14px;

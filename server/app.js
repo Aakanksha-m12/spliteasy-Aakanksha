@@ -13,9 +13,17 @@ export const app = express();
 // see the real client IP instead of the proxy's IP.
 app.set('trust proxy', 1);
 
-const origins = (process.env.CLIENT_ORIGIN ?? 'http://localhost:5173')
+// Prefer the Week 4 env name, fall back to the older one for local setups.
+// Strip trailing slashes: browser Origin headers never include them, and a
+// mismatch like "https://app.vercel.app/" causes a confusing CORS error.
+const rawOrigins =
+  process.env.CLIENT_URL?.trim() ||
+  process.env.CLIENT_ORIGIN?.trim() ||
+  'http://localhost:5173';
+
+const origins = rawOrigins
   .split(',')
-  .map((value) => value.trim())
+  .map((value) => value.trim().replace(/\/+$/, ''))
   .filter(Boolean);
 
 app.use(helmet());

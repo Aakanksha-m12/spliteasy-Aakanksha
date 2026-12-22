@@ -1,6 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { amountPaiseOf, toApiExpense, toExpense, toGroup, toPeople } from '../src/lib/adapters.js';
+import {
+  amountPaiseOf,
+  toApiExpense,
+  toExpense,
+  toGroup,
+  toPeople,
+  toSettlementPayments,
+} from '../src/lib/adapters.js';
 
 const people = toPeople(['zoya', 'Aman', 'Riya']);
 const byName = new Map(people.map((person) => [person.name.toLowerCase(), person]));
@@ -72,4 +79,14 @@ test('toGroup capitalises group name and members, and reads totals in paise', ()
 test('amountPaiseOf never returns a fractional paisa', () => {
   assert.equal(amountPaiseOf({ amountPaise: 33334 }), 33334);
   assert.equal(amountPaiseOf({ amount: 0.1 + 0.2 }), 30);
+});
+
+test('toSettlementPayments maps amountPaise and capitalises names', () => {
+  assert.deepEqual(
+    toSettlementPayments({
+      payments: [{ from: 'zoya', to: 'Karan', amountPaise: 40000 }],
+    }),
+    [{ from: 'Zoya', to: 'Karan', amount: 40000 }],
+  );
+  assert.deepEqual(toSettlementPayments(null), []);
 });
