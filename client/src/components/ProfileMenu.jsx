@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../lib/auth.jsx';
 import { capitalizeName } from '../lib/text.js';
-import { ChevronDown, LogOut } from './Icons.jsx';
+import { ChevronDown, LogOut, Trash } from './Icons.jsx';
+import { DeleteAccountDialog } from './DeleteAccountDialog.jsx';
 
-/** Avatar button + dropdown with the account details and Log out. */
+/** Avatar button + dropdown with the account details, Log out and Delete account. */
 export function ProfileMenu() {
   const { user, logout } = useAuth();
   const [open, setOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const rootRef = useRef(null);
 
   useEffect(() => {
@@ -68,8 +70,22 @@ export function ProfileMenu() {
             <LogOut size={15} />
             Log out
           </button>
+          <button
+            type="button"
+            role="menuitem"
+            className="profile-menu-item danger"
+            onClick={() => {
+              setOpen(false);
+              setDeleting(true);
+            }}
+          >
+            <Trash size={15} />
+            Delete account
+          </button>
         </div>
       ) : null}
+
+      <DeleteAccountDialog open={deleting} onClose={() => setDeleting(false)} />
     </div>
   );
 }

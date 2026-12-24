@@ -8,6 +8,7 @@ export function AuthProvider({ children }) {
   const [session, setSession] = useState(() => loadSession());
   const [booting, setBooting] = useState(() => Boolean(loadSession()));
   const [expired, setExpired] = useState(false);
+  const [accountDeleted, setAccountDeleted] = useState(false);
 
   // Any protected request that answers 401 drops the session → Protected routes redirect to /login.
   useEffect(() => {
@@ -59,6 +60,7 @@ export function AuthProvider({ children }) {
     saveSession(next, remember);
     setSession(next);
     setExpired(false);
+    setAccountDeleted(false);
     return data.user;
   }, []);
 
@@ -73,7 +75,21 @@ export function AuthProvider({ children }) {
     setExpired(false);
   }, []);
 
-  const clearExpired = useCallback(() => setExpired(false), []);
+  // Permanently removes the account and its data on the server, then drops the
+  // local session. The 400 error for a wrong password is thrown back to the dialog.
+  const deleteAccount = useCallback(async (password) => {
+    const result = await api.auth.deleteMe(password);
+    clearSession();
+    setSession(null);
+    setExpired(false);
+    setAccountDeleted(true);
+    return result;
+  }, []);
+
+  const clearExpired = useCallback(() => {
+    setExpired(false);
+    setAccountDeleted(false);
+  }, []);
 
   const value = useMemo(
     () => ({
@@ -81,12 +97,14 @@ export function AuthProvider({ children }) {
       token: session?.token ?? null,
       booting,
       expired,
+      accountDeleted,
       login,
       register,
       logout,
+      deleteAccount,
       clearExpired,
     }),
-    [session, booting, expired, login, register, logout, clearExpired],
+    [session, booting, expired, accountDeleted, login, register, logout, deleteAccount, clearExpired],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

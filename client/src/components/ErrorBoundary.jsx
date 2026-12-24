@@ -1,4 +1,5 @@
 import { Component } from 'react';
+import { captureError } from '../lib/sentry.js';
 
 /** Catches render errors so a bug shows a friendly screen instead of a blank page. */
 export class ErrorBoundary extends Component {
@@ -12,6 +13,7 @@ export class ErrorBoundary extends Component {
   }
 
   componentDidCatch(error, info) {
+    captureError(error, info);
     console.error('SplitEasy crashed:', error, info);
   }
 

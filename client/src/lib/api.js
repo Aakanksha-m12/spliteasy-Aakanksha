@@ -74,6 +74,8 @@ export const api = {
         auth: false,
       }),
     me: () => request('/api/auth/me'),
+    deleteMe: (password) =>
+      request('/api/auth/me', { method: 'DELETE', body: JSON.stringify({ password }) }),
   },
   groups: {
     list: () => request('/api/groups'),

@@ -2,10 +2,13 @@ import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { User } from '../models/User.js';
+import { Group } from '../models/Group.js';
+import { Expense } from '../models/Expense.js';
 import { requireAuth } from '../middleware/auth.js';
-import { loginLimiter, registerLimiter } from '../middleware/rateLimit.js';
+import { deleteAccountLimiter, loginLimiter, registerLimiter } from '../middleware/rateLimit.js';
 import { passwordError } from '../lib/passwordRules.js';
 import { titleCase } from '../lib/text.js';
+import { deleteAccountData, isProtectedDemoAccount } from '../lib/accountDeletion.js';
 
 export const authRouter = Router();
 
@@ -96,4 +99,28 @@ authRouter.post('/login', loginLimiter, async (req, res) => {
 // GET /api/auth/me  (protected)
 authRouter.get('/me', requireAuth, (req, res) => {
   res.json({ user: publicUser(req.user) });
+});
+
+// DELETE /api/auth/me — permanently delete the signed-in user and everything they own.
+// Asking for the password means a stolen token alone cannot wipe the account.
+authRouter.delete('/me', requireAuth, deleteAccountLimiter, async (req, res) => {
+  const password = typeof req.body?.password === 'string' ? req.body.password : '';
+  if (!password) {
+    return res.status(400).json({ error: 'Enter your password to delete your account.' });
+  }
+
+  if (isProtectedDemoAccount(req.user.email)) {
+    return res.status(400).json({ error: 'Demo accounts cannot be deleted.' });
+  }
+
+  const user = await User.findById(req.user._id).select('+passwordHash');
+  if (!user) return res.status(401).json({ error: 'Your session is invalid. Please log in again.' });
+
+  // 400 rather than 401: the client treats a 401 as "session expired" and logs out.
+  const ok = await bcrypt.compare(password, user.passwordHash);
+  if (!ok) return res.status(400).json({ error: 'That password is incorrect.' });
+
+  const removed = await deleteAccountData(user._id, { User, Group, Expense });
+
+  res.json({ ok: true, ...removed });
 });

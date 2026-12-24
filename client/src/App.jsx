@@ -5,6 +5,7 @@ import { AuthPage } from './pages/AuthPage.jsx';
 import { GroupPage } from './pages/GroupPage.jsx';
 import { GroupsPage } from './pages/GroupsPage.jsx';
 import { NotFound } from './pages/NotFound.jsx';
+import { Privacy } from './pages/Privacy.jsx';
 
 /**
  * Wraps every logged-in page. While the stored token is being checked we show
@@ -26,6 +27,7 @@ export default function App() {
       <Route path="/" element={<Navigate to="/groups" replace />} />
       <Route path="/login" element={<AuthPage mode="login" />} />
       <Route path="/register" element={<AuthPage mode="register" />} />
+      <Route path="/privacy" element={<Privacy />} />
       <Route
         path="/groups"
         element={

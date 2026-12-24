@@ -9,3 +9,7 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+
+# Local mongodump folders can contain personal data
+backup-*/
+dump/

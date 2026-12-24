@@ -13,7 +13,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function AuthPage({ mode }) {
   const isLogin = mode === 'login';
-  const { user, booting, expired, login, register, clearExpired } = useAuth();
+  const { user, booting, expired, accountDeleted, login, register, clearExpired } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -179,7 +179,13 @@ export function AuthPage({ mode }) {
             </p>
           ) : null}
 
-          {isLogin && notice ? (
+          {isLogin && accountDeleted ? (
+            <p className="auth-notice" role="status">
+              Your account and all of its data were deleted.
+            </p>
+          ) : null}
+
+          {isLogin && !accountDeleted && notice ? (
             <p className="auth-notice" role="status">
               {notice}
             </p>
@@ -337,6 +343,10 @@ export function AuthPage({ mode }) {
                 </Link>
               </>
             )}
+          </p>
+
+          <p className="auth-privacy">
+            <Link to="/privacy">Privacy note</Link>
           </p>
         </div>
       </main>

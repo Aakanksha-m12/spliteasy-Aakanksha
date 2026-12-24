@@ -276,6 +276,131 @@
   text-decoration-thickness: 2px;
 }
 
+.auth-privacy {
+  margin: 14px 0 0;
+  text-align: center;
+  font-size: 14.5px;
+}
+
+.auth-privacy a {
+  color: var(--ink-3);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.auth-privacy a:hover {
+  color: var(--ink);
+}
+
+/* ---------- Delete account dialog ---------- */
+.modal .form-error {
+  margin-top: 12px;
+}
+
+.delete-privacy {
+  margin: 16px 0 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+.delete-privacy a {
+  color: var(--pink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- Privacy note page ---------- */
+.legal-page {
+  min-height: 100vh;
+  padding: 28px 20px 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+}
+
+.legal-top {
+  width: min(680px, 100%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.legal-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+  text-decoration: none;
+}
+
+.legal-back:hover {
+  color: var(--ink);
+}
+
+.legal-card {
+  width: min(680px, 100%);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 34px 34px 30px;
+  box-shadow: var(--shadow-pop);
+}
+
+.legal-title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 40px;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  margin: 6px 0 14px;
+}
+
+.legal-copy {
+  margin: 0 0 18px;
+  color: var(--ink-2);
+  font-size: 16.5px;
+  line-height: 1.6;
+}
+
+.legal-heading {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 23px;
+  line-height: 1.2;
+  margin: 24px 0 8px;
+}
+
+.legal-list {
+  margin: 0 0 6px;
+  padding-left: 20px;
+  color: var(--ink-2);
+  font-size: 16px;
+  line-height: 1.6;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.legal-copy a {
+  color: var(--pink);
+  font-weight: 600;
+}
+
+@media (max-width: 560px) {
+  .legal-card {
+    padding: 26px 22px 24px;
+  }
+
+  .legal-title {
+    font-size: 34px;
+  }
+}
+
 /* ---------- Password checklist ---------- */
 .pw {
   margin-top: 2px;

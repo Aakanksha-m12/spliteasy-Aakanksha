@@ -1,7 +1,10 @@
+// Imported first so Sentry initialises before Express (only when SENTRY_DSN is set).
+import { captureError } from './lib/sentry.js';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import mongoose from 'mongoose';
+import morgan from 'morgan';
 import { authRouter } from './routes/auth.js';
 import { groupsRouter } from './routes/groups.js';
 import { groupExpensesRouter } from './routes/groupExpenses.js';
@@ -29,6 +32,16 @@ const origins = rawOrigins
 app.use(helmet());
 app.use(cors({ origin: origins }));
 app.use(express.json({ limit: '100kb' }));
+
+// One readable line per request in the terminal / Render logs.
+// Health checks are skipped so uptime pings don't flood the log.
+if (process.env.NODE_ENV !== 'test') {
+  app.use(
+    morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev', {
+      skip: (req) => req.path === '/api/health',
+    }),
+  );
+}
 
 app.get('/api/health', async (req, res) => {
   try {
@@ -69,6 +82,8 @@ app.use((error, req, res, next) => {
     return res.status(400).json({ error: 'That request could not be completed.' });
   }
 
+  // Only unexpected failures reach here; report them before logging/answering.
+  captureError(error);
   console.error(error);
   res.status(500).json({ error: 'Something went wrong on the server.' });
 });
